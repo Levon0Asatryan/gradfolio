@@ -121,7 +121,8 @@ const QUOTA =
 const copilotOk = { user: COPILOT, commit: HEAD, body: "## Pull request overview" };
 const codexOk = { user: CODEX, commit: HEAD, body: "### 💡 Codex Review" };
 
-describe("review-status.sh", () => {
+// Each test starts sh several times, which can pass 5 s on Windows under a full run.
+describe("review-status.sh", { timeout: 20_000 }, () => {
   it("passes only when both reviewed the head", () => {
     const r = run({ reviews: [copilotOk, codexOk] });
     expect(r.code).toBe(0);
