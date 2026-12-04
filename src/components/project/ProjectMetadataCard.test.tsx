@@ -27,4 +27,17 @@ describe("ProjectMetadataCard", () => {
     expect(screen.getByText("Databases")).toBeVisible();
     expect(screen.getByText("Dr. Ghazaryan")).toBeVisible();
   });
+
+  it("shows the status and links the owner to their profile", () => {
+    renderInApp(
+      <ProjectMetadataCard
+        metadata={meta()}
+        category="course"
+        status="completed"
+        owner={{ id: "u-9", name: "Levon", avatarUrl: null }}
+      />,
+    );
+    expect(screen.getByText("completed")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Levon" })).toHaveAttribute("href", "/profile/u-9");
+  });
 });

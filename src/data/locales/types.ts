@@ -125,6 +125,9 @@ export interface Dictionary {
     professor: string;
     teamMembers: string;
     technologies: string;
+    tags: string;
+    status: string;
+    owner: string;
     image: string;
     pdf: string;
   };
