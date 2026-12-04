@@ -396,6 +396,8 @@ export const en: Dictionary = {
       SUGGESTION_INVALID: "That value can no longer be written; it was superseded.",
       GITHUB_REVOKE_FAILED:
         "GitHub did not confirm that access was removed. It may or may not have been removed already: this card shows the current state. Try again in a minute; until it settles, a retry can answer that a change is still finishing.",
+      GITHUB_UNLINK_FAILED:
+        "GitHub access was removed, but your GitHub sign-in is still linked to this account. Try again to finish.",
       API_UNREACHABLE: "The Gradfolio API is not responding. Please try again in a moment.",
       API_NOT_CONFIGURED: "The Gradfolio API is not connected to this site yet.",
     },

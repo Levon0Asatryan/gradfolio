@@ -148,6 +148,15 @@ describe("disconnect", () => {
     expect(within(alert).getByRole("button", { name: "Check status" })).toBeVisible();
   });
 
+  it("an unfinished Auth0 unlink says GitHub was revoked and asks for a retry", async () => {
+    mocks.disconnect.mockResolvedValue({ ok: false, code: "GITHUB_UNLINK_FAILED" });
+    const dialog = open();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Disconnect" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /access was removed.*still linked.*Try again/,
+    );
+  });
+
   it("a retry during the settling window is told to try again shortly", async () => {
     mocks.disconnect.mockResolvedValue({ ok: false, code: "GITHUB_LINK_IN_PROGRESS" });
     const dialog = open();
