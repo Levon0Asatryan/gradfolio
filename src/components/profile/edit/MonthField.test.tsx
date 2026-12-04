@@ -33,6 +33,12 @@ const pickMonth = (name: string) => {
 };
 
 describe("MonthField", () => {
+  it("keeps the month label above the placeholder while no month is chosen", () => {
+    render(<Harness />);
+    const label = screen.getByText("Start: Month", { selector: "label" });
+    expect(label).toHaveAttribute("data-shrink", "true");
+  });
+
   it("builds the API's YYYY-MM string from a month and a year", () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
