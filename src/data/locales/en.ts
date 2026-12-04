@@ -843,7 +843,7 @@ export const en: Dictionary = {
     errorGeneric: "Something went wrong while searching.",
     tryAgain: "Try again",
     loading: "Searching",
-    projectCount: "{count} projects",
+    projectCount: "Projects: {count}",
     byOwner: "by {name}",
     verified: "Verified account",
     suggestionsLabel: "Suggestions",
