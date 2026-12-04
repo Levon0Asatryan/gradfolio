@@ -38,7 +38,7 @@ export const am: Dictionary = {
     off: "Անջատված է",
     notIncluded: "Չներառված",
     pageOrder: "Էջի հերթականություն",
-    outlineNote: "Քո դասավորության էսքիզ։ PDF-ը դեռ չի հետևում այս հերթականությանը։",
+    outlineNote: "Քո դասավորության էսքիզ։ PDF-ը տպվում է այս հերթականությամբ։",
     projectsSelected: "Ընտրված է {n}-ը {max}-ից",
     showProjects: "Ցուցադրել նախագծերը",
     hideProjects: "Թաքցնել նախագծերը",

@@ -37,7 +37,7 @@ export const en: Dictionary = {
     off: "Off",
     notIncluded: "Not included",
     pageOrder: "Page order",
-    outlineNote: "A sketch of your arrangement. The PDF does not follow this order yet.",
+    outlineNote: "A sketch of your arrangement. The PDF prints in this order.",
     projectsSelected: "{n} of {max} selected",
     showProjects: "Show projects",
     hideProjects: "Hide projects",

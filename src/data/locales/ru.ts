@@ -37,7 +37,7 @@ export const ru: Dictionary = {
     off: "Выкл.",
     notIncluded: "Не включены",
     pageOrder: "Порядок на странице",
-    outlineNote: "Набросок вашего порядка. PDF пока ему не следует.",
+    outlineNote: "Набросок вашего порядка. PDF печатается в этом порядке.",
     projectsSelected: "Выбрано {n} из {max}",
     showProjects: "Показать проекты",
     hideProjects: "Скрыть проекты",
