@@ -1,6 +1,8 @@
 import { Dictionary } from "./types";
+import { legalAm } from "./legal/am";
 
 export const am: Dictionary = {
+  legal: legalAm,
   emailPreferences: {
     title: "Հրավերների նամակներ",
     help: "Ընտրիր՝ ստանալ թիմային հրավերները էլեկտրոնային փոստով։ Հրավերները հասանելի են նաև թիմերի էջում։",
