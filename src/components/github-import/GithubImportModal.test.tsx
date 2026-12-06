@@ -207,6 +207,27 @@ describe("pick", () => {
     expect(mocks.save).not.toHaveBeenCalled();
   });
 
+  it("a search typed just before closing does not come back in the next opening (GF-QA-013)", async () => {
+    mocks.list.mockResolvedValue(page([repo(1)]));
+    const shell = (isOpen: boolean) => (
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <GithubImportModal open={isOpen} onClose={vi.fn()} />
+        </LanguageProvider>
+      </ThemeWrapper>
+    );
+    const { rerender } = renderInApp(<GithubImportModal open onClose={vi.fn()} />);
+    await screen.findByRole("checkbox", { name: "ani-p/repo-1" });
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "smart-garden" } });
+    // Not now, and open again at once: the search's timer has not fired yet.
+    rerender(shell(false));
+    rerender(shell(true));
+    await screen.findByRole("checkbox", { name: "ani-p/repo-1" });
+    await act(() => new Promise((r) => setTimeout(r, 400)));
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(mocks.list).not.toHaveBeenCalledWith(expect.objectContaining({ q: "smart-garden" }));
+  });
+
   it("is translated", async () => {
     mocks.list.mockResolvedValue(page([]));
     open("ru");
@@ -378,6 +399,28 @@ describe("review and save", () => {
     expect(alert).toHaveTextContent("GitHub’s request limit is reached.");
     expect(alert).toHaveTextContent("Try again in 30 s.");
     expect(screen.getByDisplayValue("Keep me")).toBeVisible();
+  });
+
+  it("a late preview of an earlier selection does not replace the current one (GF-QA-011)", async () => {
+    mocks.list.mockResolvedValue(page([repo(1), repo(2)]));
+    let late!: (v: unknown) => void;
+    mocks.preview.mockReturnValueOnce(new Promise((resolve) => (late = resolve)));
+    mocks.preview.mockResolvedValueOnce(previewOf([2]));
+    open();
+    fireEvent.click(await screen.findByRole("checkbox", { name: "ani-p/repo-1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await screen.findByRole("heading", { name: "Review before saving" });
+    // Back before the first preview answers, pick the other repository, Continue again.
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "ani-p/repo-1" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "ani-p/repo-2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Save as drafts" })).toBeEnabled(),
+    );
+    // Now the first preview (repo 1 only) arrives.
+    await act(async () => late(previewOf([1])));
+    expect(screen.getByRole("button", { name: "Save as drafts" })).toBeEnabled();
   });
 
   it("Back returns to the list with the selection kept", async () => {

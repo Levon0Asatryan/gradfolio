@@ -107,6 +107,10 @@ export const GithubImportModal: FC<{
   const profileSequence = useRef(0);
   // A newer search must win over a slower older one.
   const sequence = useRef(0);
+  // Same for the preview: only the answer for the latest Continue is used (GF-QA-011).
+  const previewSequence = useRef(0);
+  // A search typed a moment ago waits here for a pause; a new opening cancels it (GF-QA-013).
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const message = useCallback(
     (f: { code: string; retryAfter?: number }) => {
@@ -152,6 +156,9 @@ export const GithubImportModal: FC<{
 
   // Open: start clean and load the first page. Closing keeps nothing (a new open is a new import).
   useEffect(() => {
+    // Closing too: a search or a preview still pending belongs to that opening (GF-QA-011, 013).
+    clearTimeout(timer.current);
+    previewSequence.current += 1;
     if (!open) return;
     setStep("pick");
     setSelected(new Map());
@@ -172,7 +179,6 @@ export const GithubImportModal: FC<{
   }, [open, load]);
 
   // A search types a letter at a time: wait for a pause.
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
   const onQuery = (q: string) => {
     setPicker((p) => ({ ...p, query: q }));
@@ -248,8 +254,10 @@ export const GithubImportModal: FC<{
   const loadPreview = useCallback(
     async (repos: GithubRepo[]) => {
       if (repos.length === 0) return;
+      const mine = ++previewSequence.current;
       setPreviewState({ loading: true, error: null });
       const result = await previewGithubImportAction({ repoIds: repos.map((r) => r.repoId) });
+      if (mine !== previewSequence.current) return;
       if (!result.ok) {
         setPreviewState({ loading: false, error: message(result) });
         return;
