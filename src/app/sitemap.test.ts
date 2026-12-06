@@ -45,6 +45,8 @@ describe("sitemap.xml", () => {
       "https://gradfolio.example/search",
       "https://gradfolio.example/browse/projects",
       "https://gradfolio.example/browse/people",
+      "https://gradfolio.example/privacy",
+      "https://gradfolio.example/terms",
     ]);
   });
 
