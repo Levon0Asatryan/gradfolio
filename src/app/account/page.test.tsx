@@ -16,6 +16,9 @@ vi.mock("@/lib/api/client", () => {
   return { ApiError, ...api };
 });
 
+const session = vi.hoisted(() => ({ getSession: vi.fn() }));
+vi.mock("@/lib/auth0", () => ({ auth0: session }));
+
 const { default: AccountPage } = await import("./page");
 const { ApiError } = await import("@/lib/api/client");
 
@@ -33,6 +36,18 @@ describe("/account", () => {
     const el = await page;
     expect(api.getMyProfile).toHaveBeenCalledTimes(1);
     expect(el.props.result).toMatchObject({ settings: { isPublic: true, contactEmail: null } });
+  });
+
+  it.each([
+    ["auth0|abc", true],
+    ["google-oauth2|123", false],
+    [undefined, false],
+  ])("offers a password change for sub %s: %s", async (sub, expected) => {
+    api.getMe.mockResolvedValue({ id: "u" });
+    api.getMyProfile.mockResolvedValue({ isPublic: true, contactEmail: null });
+    session.getSession.mockResolvedValue(sub ? { user: { sub } } : null);
+    const el = await AccountPage();
+    expect(el.props.result.canChangePassword).toBe(expected);
   });
 
   it("shows an API failure as an error", async () => {

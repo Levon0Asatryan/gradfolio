@@ -1,5 +1,7 @@
 import { AccountSummary, type AccountResult } from "@/components/account/AccountSummary";
 import { ApiError, getMe, getMyProfile } from "@/lib/api/client";
+import { hasPassword } from "@/lib/account/changePassword";
+import { auth0 } from "@/lib/auth0";
 
 export const metadata = {
   title: "Account",
@@ -16,7 +18,12 @@ export default async function AccountPage() {
     // In order: the first GET /v1/me creates the account, and the profile 404s before it exists.
     const me = await getMe();
     const profile = await getMyProfile();
-    result = { me, settings: { isPublic: profile.isPublic, contactEmail: profile.contactEmail } };
+    const session = await auth0.getSession();
+    result = {
+      me,
+      settings: { isPublic: profile.isPublic, contactEmail: profile.contactEmail },
+      canChangePassword: hasPassword(session?.user.sub),
+    };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
     result = { errorCode: error.code };

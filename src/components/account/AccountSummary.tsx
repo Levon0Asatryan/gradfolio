@@ -16,12 +16,20 @@ import type { Dictionary } from "@/data/locales/types";
 import { AccountCard } from "./AccountCard";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { DeleteAccount } from "./DeleteAccount";
+import { ChangePassword } from "./ChangePassword";
 import { AccountSettings, type AccountSettingsValues } from "./AccountSettings";
 import type { Me } from "@/lib/api/types";
 import { safeHttpUrl } from "@/utils/helpers/safeHttpUrl";
 
 /** What the server page hands over: the account, or the API's error code. */
-export type AccountResult = { me: Me; settings: AccountSettingsValues } | { errorCode: string };
+export type AccountResult =
+  | {
+      me: Me;
+      settings: AccountSettingsValues;
+      /** An email/password sign-in (the session's `sub` is `auth0|…`): the only kind with a password. */
+      canChangePassword?: boolean;
+    }
+  | { errorCode: string };
 
 type AccountText = Dictionary["account"];
 
@@ -156,6 +164,7 @@ export const AccountSummary: FC<{ result: AccountResult }> = ({ result }) => {
             )}
           </AccountCard>
           <AccountSettings initial={result.settings} />
+          {result.canChangePassword && <ChangePassword />}
           <DeleteAccount />
         </Box>
       )}
