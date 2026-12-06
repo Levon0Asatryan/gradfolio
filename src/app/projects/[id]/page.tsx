@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cache } from "react";
 import Box from "@mui/material/Box";
 import { notFound } from "next/navigation";
@@ -15,6 +16,7 @@ import { FlashToast } from "@/components/shared/FlashToast";
 import { ProjectsError } from "@/components/projects/ProjectsError";
 import { ApiError, getMe, getProject, listProjectTeam } from "@/lib/api/client";
 import { auth0 } from "@/lib/auth0";
+import { pageOpenGraph } from "@/lib/discovery/seo";
 import { safeHttpUrl } from "@/utils/helpers/safeHttpUrl";
 import { requestDictionary } from "@/lib/requestDictionary";
 
@@ -34,12 +36,22 @@ const loadProject = cache(async (id: string) => {
   }
 });
 
-export async function generateMetadata({ params }: ProjectPageProps) {
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { id } = await params;
   const { project } = await loadProject(id);
+  // Missing, or not the API's to show: nothing about it is named (no title, no preview).
+  if (!project) return { title: "Project", robots: { index: false } };
+  // The owner's own private or draft project: a title for their tab, nothing for a crawler.
+  if (!project.isPublic || project.isDraft) {
+    return { title: `${project.title} – Project`, robots: { index: false } };
+  }
+  const url = `/projects/${project.id}`;
+  const description = project.summary ?? undefined;
   return {
-    title: project ? `${project.title} – Project` : "Project",
-    description: project ? (project.summary ?? undefined) : undefined,
+    title: `${project.title} – Project`,
+    description,
+    alternates: { canonical: url },
+    openGraph: pageOpenGraph({ title: project.title, description, url }),
   };
 }
 

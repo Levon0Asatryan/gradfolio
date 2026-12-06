@@ -7,7 +7,7 @@ import type { Metadata } from "next";
  */
 export function pageOpenGraph(values: {
   title: string;
-  description: string;
+  description?: string | undefined;
   url: string;
 }): NonNullable<Metadata["openGraph"]> {
   return {
