@@ -46,3 +46,13 @@ describe("LegalPage", () => {
         ).toBe(true);
   });
 });
+
+describe("what the pages promise about private projects", () => {
+  // The API lets an accepted team member read a private project (openapi `getProject`), so the
+  // sections that speak of visibility may not say that only the owner can.
+  it.each(languages)("%s: the visibility sections name team members' access", (_language, t) => {
+    const team = /team|команд|թիմ/i;
+    const visibility = [t.legal.privacy.sections[2], t.legal.terms.sections[2]];
+    for (const section of visibility) expect(section?.paragraphs.join(" ")).toMatch(team);
+  });
+});

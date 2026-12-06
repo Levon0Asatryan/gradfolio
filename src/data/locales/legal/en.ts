@@ -36,7 +36,7 @@ export const legalEn: Dictionary["legal"] = {
       {
         heading: "Who can see it",
         paragraphs: [
-          "If your profile is public, anyone with the link can see it, and it can appear in search and on public pages. If it is private, only you can see it. Each project has its own visibility setting. Your sign-in email is never shown on your public profile; a contact email is shown only if you add one.",
+          "If your profile is public, anyone with the link can see it, and it can appear in search and on public pages. If it is private, only you can see it. Each project has its own visibility setting, and a private project can also be read by the team members of that project. Your sign-in email is never shown on your public profile; a contact email is shown only if you add one.",
         ],
       },
       {
@@ -92,7 +92,7 @@ export const legalEn: Dictionary["legal"] = {
       {
         heading: "Your content",
         paragraphs: [
-          "What you add stays yours. You allow Gradfolio to store and show it as you set it up: to anyone with the link for public items, only to you for private ones. Add only what you have the right to share, and nothing unlawful, abusive or harmful, and no one else's private information.",
+          "What you add stays yours. You allow Gradfolio to store and show it as you set it up: to anyone with the link for public items, and only to you (and the team members of a project) for private ones. Add only what you have the right to share, and nothing unlawful, abusive or harmful, and no one else's private information.",
         ],
       },
       {
