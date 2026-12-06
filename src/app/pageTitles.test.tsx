@@ -17,15 +17,16 @@ vi.mock("next/navigation", () => ({
   unstable_rethrow: vi.fn(),
 }));
 vi.mock("@/lib/auth0", () => ({ auth0: { getSession: async () => null } }));
-const api = vi.hoisted(() => ({ getProject: vi.fn() }));
+const api = vi.hoisted(() => ({ getProject: vi.fn(), getProfile: vi.fn() }));
 vi.mock("@/lib/api/client", () => {
   class ApiError extends Error {}
-  return { ApiError, getProject: api.getProject };
+  return { ApiError, getProject: api.getProject, getProfile: api.getProfile };
 });
 
+const { ApiError } = await import("@/lib/api/client");
 const account = await import("./account/page");
 const settings = await import("./settings/page");
-const projects = await import("./projects/page");
+const projects = await import("./projects/(list)/page");
 const profile = await import("./profile/[id]/page");
 const project = await import("./projects/[id]/page");
 
@@ -33,13 +34,15 @@ const titles = async () => ({
   account: (await account.generateMetadata()).title,
   settings: (await settings.generateMetadata()).title,
   projects: (await projects.generateMetadata()).title,
-  profile: (await profile.generateMetadata()).title,
+  profile: (await profile.generateMetadata({ params: Promise.resolve({ id: "u1" }) })).title,
   project: (await project.generateMetadata({ params: Promise.resolve({ id: "p1" }) })).title,
 });
 
 beforeEach(() => {
   cookie.language = undefined;
   api.getProject.mockResolvedValue(projectDetail({ title: "EcoRoute" }));
+  // An unreadable profile names no one, so its tab shows the localized fallback title.
+  api.getProfile.mockRejectedValue(new ApiError(404, "NOT_FOUND", "gone"));
 });
 
 describe("tab titles follow the language", () => {
