@@ -23,7 +23,7 @@ export const legalEn: Dictionary["legal"] = {
           "Your profile: headline, bio, education, experience, certifications, skills, links, and an optional contact email.",
           "Your projects: titles, descriptions, links, tags, team members and attachments.",
           "Your uploads: images and PDF files you add to your profile or projects, kept in cloud file storage.",
-          "Imports: if you connect GitHub, the repositories you choose to import (name, description, links, languages). If you import a LinkedIn export, the file is read to propose entries, and only what you tick is added to your profile.",
+          "Imports: if you connect GitHub, the repositories you choose to import (name, description, links, languages). If you import a LinkedIn export, the file is read to propose entries and the uploaded ZIP is deleted right after it is read, and only what you tick is added to your profile.",
           "Activity: notifications, team invitations, your email preferences, and the choices you make in the app (language, theme).",
         ],
       },

@@ -56,3 +56,11 @@ describe("what the pages promise about private projects", () => {
     for (const section of visibility) expect(section?.paragraphs.join(" ")).toMatch(team);
   });
 });
+
+describe("LinkedIn import promise", () => {
+  it.each(languages)("%s: the privacy page says the uploaded ZIP is deleted", (_l, t) => {
+    const item = t.legal.privacy.sections[0]?.items?.find((i) => /LinkedIn/.test(i));
+    expect(item).toMatch(/ZIP/);
+    expect(item).toMatch(/delet|удал|ջնջ/i);
+  });
+});
