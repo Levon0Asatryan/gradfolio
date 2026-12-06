@@ -2,6 +2,7 @@
 
 import { type FC, type ReactNode } from "react";
 import Box from "@mui/material/Box";
+import { usePathname } from "next/navigation";
 import { AppNavigation, type NavUser } from "@/components/navigation/AppNavigation";
 import { PHONE_BAR_HEIGHT, PhoneNavigation } from "@/components/navigation/PhoneNavigation";
 import { useSidebarVisibility } from "@/components/layout/SidebarVisibilityContext";
@@ -9,6 +10,7 @@ import type { NavMode } from "@/components/navigation/navMode";
 import { NotificationsProvider } from "@/components/notifications/NotificationsProvider";
 import { SuggestionsProvider } from "@/components/suggestions/SuggestionsProvider";
 import { MAIN_ID } from "@/components/layout/SkipLink";
+import { VERIFY_EMAIL_PATH } from "@/lib/auth/emailVerification";
 
 interface SideBarWrapperProps {
   children: ReactNode;
@@ -25,6 +27,7 @@ interface SideBarWrapperProps {
  */
 export const SideBarWrapper: FC<SideBarWrapperProps> = ({ children, user = null, initialNav }) => {
   const { hidden } = useSidebarVisibility();
+  const pathname = usePathname();
 
   const frame = (
     <Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default" }}>
@@ -48,8 +51,10 @@ export const SideBarWrapper: FC<SideBarWrapperProps> = ({ children, user = null,
     </Box>
   );
 
-  // The bell's and the suggestions' data exist for a signed-in user only; a visitor makes no request.
-  return user ? (
+  // The bell's and the suggestions' data exist for a signed-in user only; a visitor makes no
+  // request. Nor does a user held at /verify-email: the proxy answers every API route 403 until
+  // the address is confirmed (F-6), so asking would only fill the console with errors.
+  return user && pathname !== VERIFY_EMAIL_PATH ? (
     <NotificationsProvider>
       <SuggestionsProvider>{frame}</SuggestionsProvider>
     </NotificationsProvider>
