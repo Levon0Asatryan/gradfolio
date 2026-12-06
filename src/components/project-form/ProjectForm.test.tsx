@@ -394,6 +394,25 @@ describe("ProjectForm, edit", () => {
     expect(act_.update).toHaveBeenCalledWith("p-9", expect.objectContaining({ isDraft: false }));
   });
 
+  it("locks the fields while a save is in flight, so nothing typed then is lost (GF-QA-002)", async () => {
+    let finish: (value: { ok: true; id: string }) => void = () => {};
+    act_.update.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    show();
+    save("Save changes");
+    await waitFor(() => expect(title()).toBeDisabled());
+    expect(screen.getByRole("textbox", { name: /^Summary/ })).toBeDisabled();
+    await act(async () => finish({ ok: true, id: "p-9" }));
+    expect(nav.push).toHaveBeenCalledWith("/projects/p-9?flash=saved");
+  });
+
+  it("unlocks the fields when the save fails", async () => {
+    act_.update.mockResolvedValue({ ok: false, code: "SERVER_ERROR" });
+    show();
+    save("Save changes");
+    await screen.findByRole("alert");
+    expect(title()).toBeEnabled();
+  });
+
   it("shows the API's 404 for a project that is not the caller's", async () => {
     act_.update.mockResolvedValue({ ok: false, code: "NOT_FOUND" });
     show();
