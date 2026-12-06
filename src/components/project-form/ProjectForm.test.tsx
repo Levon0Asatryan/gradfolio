@@ -448,7 +448,8 @@ describe("ProjectForm, edit", () => {
     show();
     save("Save changes");
     await screen.findByRole("alert");
-    expect(title()).toBeEnabled();
+    // The failure shows before `saving` is reset in `finally`: wait for the unlock.
+    await waitFor(() => expect(title()).toBeEnabled());
   });
 
   it("shows the API's 404 for a project that is not the caller's", async () => {
