@@ -1153,4 +1153,13 @@ export interface Dictionary {
     declinedToast: string;
     gone: string;
   };
+  /** The screen for an email/password sign-up whose address is not confirmed yet (GF-QA-016). */
+  verifyEmail: {
+    title: string;
+    body: string;
+    bodyNoAddress: string;
+    steps: string;
+    continue: string;
+    signOut: string;
+  };
 }

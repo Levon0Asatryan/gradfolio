@@ -1271,4 +1271,14 @@ export const en: Dictionary = {
     declinedToast: "You declined the invitation to {project}",
     gone: "This invitation is no longer available.",
   },
+  verifyEmail: {
+    title: "Confirm your email address",
+    body: "We sent a confirmation link to {email}. Open it to finish signing up.",
+    bodyNoAddress:
+      "We sent a confirmation link to your email address. Open it to finish signing up.",
+    steps:
+      "After you open the link, come back here and continue. Cannot find the email? Check the spam folder.",
+    continue: "I have confirmed it, continue",
+    signOut: "Sign out",
+  },
 };

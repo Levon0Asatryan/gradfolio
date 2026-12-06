@@ -37,7 +37,7 @@ describe("proxy", () => {
   it("serves a public page without a session", async () => {
     const res = await proxy(request("/profile/u_001"));
     expect(res.headers.get("x-from-sdk")).toBe("1");
-    expect(sdk.getSession).not.toHaveBeenCalled();
+    expect(res.headers.get("location")).toBeNull();
   });
 
   it("sends a signed-out visitor to a local prompt with the original destination", async () => {
@@ -153,6 +153,45 @@ describe("proxy renews an expired access token", () => {
   });
 });
 
+describe("proxy, unconfirmed email (GF-QA-016)", () => {
+  const unconfirmed = { user: { sub: "auth0|1", email_verified: false } };
+
+  it("sends an unconfirmed email/password sign-up to /verify-email from any page", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    for (const path of ["/", "/projects/new", "/search?q=iot", "/account"]) {
+      const res = await proxy(request(path));
+      expect(res.status).toBe(307);
+      expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/verify-email");
+    }
+    expect(sdk.getAccessToken).not.toHaveBeenCalled();
+  });
+
+  it("refuses its same-origin API routes with a code, never the data", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    const res = await proxy(request("/api/notifications/unread-count"));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ code: "EMAIL_NOT_VERIFIED" });
+  });
+
+  it("serves /verify-email itself, and static files", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    expect((await proxy(request("/verify-email"))).headers.get("x-from-sdk")).toBe("1");
+    expect((await proxy(request("/brand/logo.svg"))).headers.get("x-from-sdk")).toBe("1");
+  });
+
+  it("lets a social login through even when the provider says unverified", async () => {
+    sdk.getSession.mockResolvedValue({ user: { sub: "github|2", email_verified: false } });
+    const res = await proxy(request("/projects"));
+    expect(res.headers.get("x-from-sdk")).toBe("1");
+  });
+
+  it("lets a confirmed address through", async () => {
+    sdk.getSession.mockResolvedValue({ user: { sub: "auth0|1", email_verified: true } });
+    const res = await proxy(request("/projects"));
+    expect(res.headers.get("x-from-sdk")).toBe("1");
+  });
+});
+
 describe("proxy matcher", () => {
   const re = new RegExp(`^${config.matcher[0]}$`);
   it("skips /fonts/* (public static files) and keeps pages", () => {
@@ -200,6 +239,6 @@ describe("logout landing", () => {
   it("keeps the sign-in prompt public instead of looping back to itself", async () => {
     const res = await proxy(request("/sign-in?returnTo=/account"));
     expect(res.status).toBe(200);
-    expect(sdk.getSession).not.toHaveBeenCalled();
+    expect(res.headers.get("location")).toBeNull();
   });
 });
