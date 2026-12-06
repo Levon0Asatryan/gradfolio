@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PROFILE } from "@/testing/fixtures";
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 const api = vi.hoisted(() => ({ getProfile: vi.fn() }));
 vi.mock("@/lib/api/client", () => {
   class ApiError extends Error {

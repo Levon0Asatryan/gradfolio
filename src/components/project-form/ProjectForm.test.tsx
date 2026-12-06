@@ -183,6 +183,36 @@ describe("ProjectForm, create", () => {
     expect(screen.queryByText("React")).toBeNull();
   });
 
+  it("saves a technology and a tag still in their boxes when the user leaves them (no Enter)", async () => {
+    act_.create.mockResolvedValue({ ok: true, id: "p-1" });
+    renderInApp(<ProjectForm mode="create" />);
+    type(title(), "EcoRoute");
+    const tech = screen.getByRole("combobox", { name: "Technologies" });
+    type(tech, "React");
+    fireEvent.keyDown(tech, { key: "Enter" });
+    type(tech, "Playwright");
+    fireEvent.blur(tech);
+    const tags = screen.getByRole("combobox", { name: "Tags" });
+    type(tags, "pending-tag");
+    fireEvent.blur(tags);
+    expect(screen.getByText("Playwright")).toBeVisible();
+    expect(screen.getByText("pending-tag")).toBeVisible();
+    save("Create project");
+    await waitFor(() =>
+      expect(act_.create).toHaveBeenCalledWith(
+        expect.objectContaining({ technologies: ["React", "Playwright"], tags: ["pending-tag"] }),
+        [],
+      ),
+    );
+  });
+
+  it("names the terms boxes' clear button in the app language", () => {
+    renderInApp(<ProjectForm mode="create" initial={{ ...EMPTY_PROJECT, tags: ["iot"] }} />, "ru");
+    // MUI's clear button is shown on hover or focus; its title and aria-label carry the text.
+    expect(screen.getByTitle("Очистить")).toHaveAttribute("aria-label", "Очистить");
+    expect(screen.queryByTitle("Clear")).toBeNull();
+  });
+
   it("says how many items are allowed when there are too many, not how long one may be", async () => {
     // Seeded, not typed: 31 typed chips make this test slow on a CI runner and prove nothing more.
     const initial = {
@@ -418,7 +448,8 @@ describe("ProjectForm, edit", () => {
     show();
     save("Save changes");
     await screen.findByRole("alert");
-    expect(title()).toBeEnabled();
+    // The failure shows before `saving` is reset in `finally`: wait for the unlock.
+    await waitFor(() => expect(title()).toBeEnabled());
   });
 
   it("shows the API's 404 for a project that is not the caller's", async () => {

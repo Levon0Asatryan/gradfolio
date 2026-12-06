@@ -225,6 +225,9 @@ export const AddTeammateDialog: FC<{
               isOptionEqualToValue={(a, b) => a.id === b.id}
               loading={search.state === "loading"}
               loadingText={text.searching}
+              clearText={t.common.clearField}
+              openText={t.common.openList}
+              closeText={t.common.closeList}
               noOptionsText={
                 search.state === "error"
                   ? search.code === "RATE_LIMITED"

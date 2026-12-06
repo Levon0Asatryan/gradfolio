@@ -1,11 +1,14 @@
 import { AccountSummary, type AccountResult } from "@/components/account/AccountSummary";
+import type { Metadata } from "next";
 import { ApiError, getMe, getMyProfile } from "@/lib/api/client";
 import { hasPassword } from "@/lib/account/changePassword";
 import { auth0 } from "@/lib/auth0";
+import { requestDictionary } from "@/lib/requestDictionary";
 
-export const metadata = {
-  title: "Account",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await requestDictionary();
+  return { title: t.account.title };
+}
 
 /**
  * The signed-in user's account (`GET /v1/me`, which creates it on the first

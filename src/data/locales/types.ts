@@ -69,6 +69,10 @@ export interface Dictionary {
     >;
   };
   common: {
+    /** Screen-reader names of a combobox's clear and list buttons (MUI Autocomplete). */
+    clearField: string;
+    openList: string;
+    closeList: string;
     myProjects: string;
     publicProjects: string;
     people: string;
@@ -157,6 +161,8 @@ export interface Dictionary {
     explore: string;
   };
   profile: {
+    /** Browser-tab title of a profile page. */
+    pageTitle: string;
     addEducation: string;
     addExperience: string;
     addCertification: string;
@@ -454,6 +460,8 @@ export interface Dictionary {
     errors: Record<LinkedinErrorCode, string>;
   };
   projects: {
+    /** Browser-tab title of a project page: "{title} – Project", or alone. */
+    pageTitle: string;
     loadErrorTitle: string;
     projectLoadErrorTitle: string;
     errorNotConfigured: string;

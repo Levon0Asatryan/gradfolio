@@ -55,6 +55,9 @@ export const ru: Dictionary = {
     },
   },
   common: {
+    clearField: "Очистить",
+    openList: "Открыть список",
+    closeList: "Закрыть список",
     myProjects: "Мои проекты",
     publicProjects: "Публичные проекты",
     people: "Люди",
@@ -143,6 +146,7 @@ export const ru: Dictionary = {
     explore: "Смотреть портфолио",
   },
   profile: {
+    pageTitle: "Профиль",
     addEducation: "Добавить образование",
     addExperience: "Добавить опыт",
     addCertification: "Добавить сертификат",
@@ -533,6 +537,7 @@ export const ru: Dictionary = {
     },
   },
   projects: {
+    pageTitle: "Проект",
     loadErrorTitle: "Не удалось загрузить проекты",
     projectLoadErrorTitle: "Не удалось загрузить проект",
     errorNotConfigured: "Gradfolio API пока не подключён к этому сайту.",

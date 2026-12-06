@@ -4,11 +4,12 @@ import SettingsPage from "@/components/settings/SettingsPage";
 import { auth0 } from "@/lib/auth0";
 import { getEmailPreferences, ApiError } from "@/lib/api/client";
 import type { EmailPreferences } from "@/lib/api/types";
+import { requestDictionary } from "@/lib/requestDictionary";
 
-export const metadata: Metadata = {
-  title: "Settings",
-  description: "Manage your application settings",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await requestDictionary();
+  return { title: t.common.settings, description: t.common.settingsIntro };
+}
 
 export default async function Page() {
   let preferences: EmailPreferences | undefined;

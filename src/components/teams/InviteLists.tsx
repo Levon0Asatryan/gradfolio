@@ -172,10 +172,10 @@ export const IncomingRow: FC<{ invite: IncomingInvite; onDone: (message: string)
 };
 
 /** An invitation the caller sent that nobody has answered; the owner can cancel it behind a confirm. */
-export const OutgoingRow: FC<{ invite: OutgoingInvite; onDone: (message: string) => void }> = ({
-  invite,
-  onDone,
-}) => {
+export const OutgoingRow: FC<{
+  invite: OutgoingInvite;
+  onDone: (message: string, severity?: "success" | "info") => void;
+}> = ({ invite, onDone }) => {
   const { t } = useLanguage();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -187,8 +187,13 @@ export const OutgoingRow: FC<{ invite: OutgoingInvite; onDone: (message: string)
     setBusy(true);
     setProblem(null);
     try {
-      const result = await removeMemberAction(invite.project.id, invite.id);
-      if (result.ok || result.code === "NOT_FOUND") {
+      // Pending only: an invitee who accepted meanwhile stays on the team (GF-QA-012).
+      const result = await removeMemberAction(invite.project.id, invite.id, true);
+      if (!result.ok && result.code === "INVITE_NOT_PENDING") {
+        setConfirming(false);
+        onDone(fill(t.team.errInviteAccepted, { name }), "info");
+        router.refresh();
+      } else if (result.ok || result.code === "NOT_FOUND") {
         // A 404 means it is already gone (answered or cancelled in another tab).
         setConfirming(false);
         onDone(t.team.inviteCancelled);

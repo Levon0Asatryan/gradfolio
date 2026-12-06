@@ -5,6 +5,7 @@ import { ProfileError } from "@/components/profile/ProfileError";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { ApiError, getProfile } from "@/lib/api/client";
 import { pageOpenGraph } from "@/lib/discovery/seo";
+import { requestDictionary } from "@/lib/requestDictionary";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +25,10 @@ const loadProfile = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
+  const t = await requestDictionary();
   const { profile } = await loadProfile(id);
   // Missing or private: the API said nothing, so the page names no one.
-  if (!profile) return { title: "Profile", robots: { index: false } };
+  if (!profile) return { title: t.profile.pageTitle, robots: { index: false } };
   // The owner's own private profile: their name in their tab, nothing for a crawler.
   if (!profile.isPublic) return { title: profile.name, robots: { index: false } };
   const url = `/profile/${profile.id}`;
