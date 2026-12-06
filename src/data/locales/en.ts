@@ -143,6 +143,7 @@ export const en: Dictionary = {
     explore: "Explore portfolios",
   },
   profile: {
+    pageTitle: "Profile",
     addEducation: "Add education",
     addExperience: "Add experience",
     addCertification: "Add certification",
@@ -530,6 +531,7 @@ export const en: Dictionary = {
     },
   },
   projects: {
+    pageTitle: "Project",
     loadErrorTitle: "Projects could not be loaded",
     projectLoadErrorTitle: "This project could not be loaded",
     errorNotConfigured: "The Gradfolio API is not connected to this site yet.",

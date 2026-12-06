@@ -38,17 +38,18 @@ const loadProject = cache(async (id: string) => {
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { id } = await params;
+  const t = await requestDictionary();
   const { project } = await loadProject(id);
   // Missing, or not the API's to show: nothing about it is named (no title, no preview).
-  if (!project) return { title: "Project", robots: { index: false } };
+  if (!project) return { title: t.projects.pageTitle, robots: { index: false } };
   // The owner's own private or draft project: a title for their tab, nothing for a crawler.
   if (!project.isPublic || project.isDraft) {
-    return { title: `${project.title} – Project`, robots: { index: false } };
+    return { title: `${project.title} – ${t.projects.pageTitle}`, robots: { index: false } };
   }
   const url = `/projects/${project.id}`;
   const description = project.summary ?? undefined;
   return {
-    title: `${project.title} – Project`,
+    title: `${project.title} – ${t.projects.pageTitle}`,
     description,
     alternates: { canonical: url },
     openGraph: pageOpenGraph({ title: project.title, description, url }),

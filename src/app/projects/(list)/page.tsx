@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import { ProjectsError } from "@/components/projects/ProjectsError";
 import { ApiError, getIntegrations, listMyProjects } from "@/lib/api/client";
 import { parseListQuery, PROJECTS_PAGE_SIZE } from "@/lib/projects/listQuery";
+import { requestDictionary } from "@/lib/requestDictionary";
 import type { GithubStatus } from "@/components/projects/AddProjectButton";
 import ProjectsContent from "./ProjectsContent";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Projects" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await requestDictionary();
+  return { title: t.common.projects };
+}
 
 interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;

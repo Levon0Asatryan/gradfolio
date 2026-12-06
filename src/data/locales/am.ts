@@ -144,6 +144,7 @@ export const am: Dictionary = {
     explore: "Դիտել պորտֆոլիոները",
   },
   profile: {
+    pageTitle: "Պրոֆիլ",
     addEducation: "Ավելացնել կրթություն",
     addExperience: "Ավելացնել փորձ",
     addCertification: "Ավելացնել սերտիֆիկատ",
@@ -534,6 +535,7 @@ export const am: Dictionary = {
     },
   },
   projects: {
+    pageTitle: "Նախագիծ",
     loadErrorTitle: "Նախագծերը չհաջողվեց բեռնել",
     projectLoadErrorTitle: "Այս նախագիծը չհաջողվեց բեռնել",
     errorNotConfigured: "Gradfolio API-ն դեռ միացված չէ այս կայքին։",
