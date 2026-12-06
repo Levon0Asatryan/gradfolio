@@ -184,7 +184,10 @@ describe("outgoing invitations", () => {
     const notice = await screen.findByText(
       "Ben has already accepted the invitation, so they stay on the team.",
     );
-    expect(notice.closest(".MuiAlert-root")).toHaveClass("MuiAlert-standardInfo");
+    // An information, not a success: the info icon, not the check mark.
+    const alert = notice.closest<HTMLElement>("[role=alert]")!;
+    expect(within(alert).queryByTestId("SuccessOutlinedIcon")).toBeNull();
+    expect(within(alert).getByTestId("InfoOutlinedIcon")).toBeInTheDocument();
     expect(screen.queryByText("Invitation cancelled")).toBeNull();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(nav.refresh).toHaveBeenCalled();
