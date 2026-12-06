@@ -310,6 +310,7 @@ export const ProjectForm: FC<ProjectFormProps> = ({
                 labelId={descLabelId}
                 describedBy={descErrorId}
                 invalid={Boolean(errors.descriptionHtml)}
+                disabled={saving}
               />
               <FormHelperText id={descErrorId} error={Boolean(errors.descriptionHtml)}>
                 {err("descriptionHtml", PROJECT_LIMITS.description) ??

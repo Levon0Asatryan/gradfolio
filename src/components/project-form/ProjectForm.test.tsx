@@ -32,13 +32,16 @@ vi.mock("./RichTextEditorLazy", () => ({
   RichTextEditorLazy: ({
     onChange,
     labelId,
+    disabled,
   }: {
     onChange: (h: string) => void;
     labelId: string;
+    disabled?: boolean;
   }) => (
     <div
       role="textbox"
       aria-labelledby={labelId}
+      aria-disabled={disabled ? "true" : undefined}
       tabIndex={0}
       onInput={() => onChange("<p>desc</p>")}
     />
@@ -401,6 +404,11 @@ describe("ProjectForm, edit", () => {
     save("Save changes");
     await waitFor(() => expect(title()).toBeDisabled());
     expect(screen.getByRole("textbox", { name: /^Summary/ })).toBeDisabled();
+    // The description is a contenteditable: the fieldset cannot disable it, the form must.
+    expect(screen.getByRole("textbox", { name: /^Description/ })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     await act(async () => finish({ ok: true, id: "p-9" }));
     expect(nav.push).toHaveBeenCalledWith("/projects/p-9?flash=saved");
   });
