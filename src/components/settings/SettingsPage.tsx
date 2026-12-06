@@ -2,8 +2,10 @@
 "use client";
 
 import { FC, memo, useContext, useState } from "react";
+import Link from "next/link";
 import {
   Alert,
+  Link as MuiLink,
   FormControlLabel,
   Switch,
   MenuItem,
@@ -157,6 +159,17 @@ const SettingsPage: FC<{ initialEmailPreferences?: EmailPreferences; emailError?
               {t.common.dark}
             </ToggleButton>
           </ToggleButtonGroup>
+        </AccountCard>
+
+        <AccountCard title={t.legal.footerLabel} help={t.legal.legalLinksHelp}>
+          <Stack direction="row" spacing={3} flexWrap="wrap" useFlexGap>
+            <MuiLink component={Link} href="/privacy" underline="always">
+              {t.legal.privacyLink}
+            </MuiLink>
+            <MuiLink component={Link} href="/terms" underline="always">
+              {t.legal.termsLink}
+            </MuiLink>
+          </Stack>
         </AccountCard>
       </Box>
     </PageContainer>

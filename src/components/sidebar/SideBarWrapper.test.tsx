@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/components/i18n/LanguageContext";
 import { SidebarVisibilityProvider } from "@/components/layout/SidebarVisibilityContext";
@@ -55,6 +55,31 @@ describe("frame", () => {
     );
     expect(screen.getAllByRole("navigation", { name: "Main menu" })).toHaveLength(2);
     expect(screen.getByText("Page")).toBeInTheDocument();
+  });
+});
+
+describe("footer", () => {
+  it("links the privacy policy and the terms below the page, outside nothing but main", () => {
+    render(
+      <ThemeWrapper>
+        <LanguageProvider>
+          <SidebarVisibilityProvider>
+            <SideBarWrapper>
+              <p>Page</p>
+            </SideBarWrapper>
+          </SidebarVisibilityProvider>
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+    expect(within(footer).getByRole("link", { name: "Terms of use" })).toHaveAttribute(
+      "href",
+      "/terms",
+    );
   });
 });
 

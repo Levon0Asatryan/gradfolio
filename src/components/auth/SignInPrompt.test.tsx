@@ -23,4 +23,17 @@ describe("personal section prompt", () => {
       "/search",
     );
   });
+
+  it.each([
+    ["en", en],
+    ["ru", ru],
+    ["am", am],
+  ] as const)("links the privacy policy and the terms in %s", (language, t) => {
+    renderInApp(<SignInPrompt returnTo="/" />, language);
+    expect(screen.getByRole("link", { name: t.legal.privacyLink })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+    expect(screen.getByRole("link", { name: t.legal.termsLink })).toHaveAttribute("href", "/terms");
+  });
 });
