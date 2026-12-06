@@ -129,8 +129,14 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           <AttachmentsGallery items={project.attachments} />
         </Box>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-          <ProjectMetadataCard metadata={project.metadata} category={project.category} />
+          <ProjectMetadataCard
+            metadata={project.metadata}
+            category={project.category}
+            status={project.status}
+            owner={project.owner}
+          />
           <TechTags items={project.technologies} />
+          <TechTags items={project.tags} title={t.common.tags} />
           <TeamSection
             projectId={project.id}
             projectTitle={project.title}

@@ -243,7 +243,9 @@ describe("require-review.sh", () => {
   });
 });
 
-describe("request-review.sh", () => {
+// These start sh, git and a bare origin several times per test, which takes about 7 s
+// on Windows under a full run: more than the default 5 s.
+describe("request-review.sh", { timeout: 20_000 }, () => {
   const fx = (name: string, value: string) => writeFileSync(join(fixtures, name), value);
   const log = () => {
     try {

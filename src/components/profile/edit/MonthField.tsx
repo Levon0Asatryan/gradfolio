@@ -52,7 +52,9 @@ export const MonthField: FC<{
         error={error}
         size="small"
         sx={{ flex: 2 }}
-        slotProps={{ select: { displayEmpty: true } }}
+        // `displayEmpty` always shows the placeholder, so the label must stay shrunk above
+        // it; otherwise MUI draws the label over "Select month" while no month is chosen.
+        slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
       >
         <MenuItem value="" disabled>
           {t.sectionEdit.monthPlaceholder}

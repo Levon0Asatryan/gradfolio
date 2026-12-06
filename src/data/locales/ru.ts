@@ -37,7 +37,7 @@ export const ru: Dictionary = {
     off: "Выкл.",
     notIncluded: "Не включены",
     pageOrder: "Порядок на странице",
-    outlineNote: "Набросок вашего порядка. PDF пока ему не следует.",
+    outlineNote: "Набросок вашего порядка. PDF печатается в этом порядке.",
     projectsSelected: "Выбрано {n} из {max}",
     showProjects: "Показать проекты",
     hideProjects: "Скрыть проекты",
@@ -128,6 +128,9 @@ export const ru: Dictionary = {
     professor: "Профессор:",
     teamMembers: "Команда",
     technologies: "Технологии",
+    tags: "Теги",
+    status: "Статус:",
+    owner: "Автор:",
     image: "Изображение",
     pdf: "PDF",
   },
@@ -395,6 +398,8 @@ export const ru: Dictionary = {
       SUGGESTION_INVALID: "Это значение больше нельзя записать: оно устарело.",
       GITHUB_REVOKE_FAILED:
         "GitHub не подтвердил, что доступ отозван. Он мог быть отозван, а мог и нет: карточка показывает текущее состояние. Повторите через минуту; пока всё не устоится, повтор может ответить, что изменение ещё завершается.",
+      GITHUB_UNLINK_FAILED:
+        "Доступ GitHub отозван, но вход через GitHub всё ещё привязан к этому аккаунту. Повторите, чтобы завершить.",
       API_UNREACHABLE: "API Gradfolio не отвечает. Повторите через минуту.",
       API_NOT_CONFIGURED: "API Gradfolio ещё не подключён к этому сайту.",
     },

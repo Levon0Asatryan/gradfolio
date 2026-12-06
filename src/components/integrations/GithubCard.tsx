@@ -126,6 +126,9 @@ export const GithubCard: FC<{
 
   const message = problem ? text.errors[errorCode(problem.code)] : null;
   const unsettled = problem?.code === "GITHUB_REVOKE_FAILED";
+  // GitHub access is gone but Auth0 still links the identity: the card now reads "not
+  // connected", so Disconnect is no longer offered. The notice carries the retry itself.
+  const unlinkUnfinished = problem?.code === "GITHUB_UNLINK_FAILED";
 
   return (
     <>
@@ -177,6 +180,15 @@ export const GithubCard: FC<{
                 unsettled ? (
                   <Button color="inherit" size="small" onClick={() => router.refresh()}>
                     {text.checkStatus}
+                  </Button>
+                ) : unlinkUnfinished ? (
+                  <Button
+                    color="inherit"
+                    size="small"
+                    disabled={busy !== null}
+                    onClick={() => void disconnect()}
+                  >
+                    {text.retry}
                   </Button>
                 ) : undefined
               }

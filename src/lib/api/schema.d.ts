@@ -90,7 +90,7 @@ export interface paths {
         put?: never;
         /**
          * Download a resume PDF from selected sections of your profile
-         * @description Private/draft own projects require explicit IDs and includePrivateProjects. Accepted-team projects must be public and published. Login email and internal fields are never included. Projects are sorted newest first (createdAt descending, then ID), regardless of projectIds order. Dedicated PDF budget; no stored copy.
+         * @description Private/draft own projects require explicit IDs and includePrivateProjects. Accepted-team projects must be public and published. Login email and internal fields are never included. Order is significant: sections print in the order of `sections`, and projects in the order of `projectIds`. When projectIds is omitted, every visible project of yours prints, newest first (createdAt descending, then ID). Dedicated PDF budget; no stored copy.
          */
         post: operations["generateResume"];
         delete?: never;
@@ -973,7 +973,7 @@ export interface paths {
         post?: never;
         /**
          * Disconnect GitHub, revoking access at GitHub first
-         * @description Revokes the GitHub app grant first (every token of it, including the one Auth0 holds); only once GitHub confirms, or there is nothing left to revoke, is GitHub disconnected. A token GitHub itself refuses (`GET /user` answers 401) counts as revoked, whatever the grant delete answered: the API holds no other token, and GitHub deletes a grant only for a valid one. Any other authorization the student made at GitHub stays until they remove it under Settings, Applications. A revocation GitHub refuses changes nothing (502): retry. One whose outcome is unknown (timeout, dropped connection, 5xx) also answers 502, but the grant may still be deleted: the card then shows not_connected and a retry answers 409 GITHUB_LINK_IN_PROGRESS until it settles, after a short delay. Idempotent. Imported projects stay. The GitHub identity stays linked at Auth0 (a GitHub sign-in keeps working); reconnecting needs one fresh GitHub sign-in. `verified` falls back to the email.
+         * @description Revokes the GitHub app grant first (every token of it, including the one Auth0 holds); only once GitHub confirms, or there is nothing left to revoke, is GitHub disconnected. A token GitHub itself refuses (`GET /user` answers 401) counts as revoked, whatever the grant delete answered: the API holds no other token, and GitHub deletes a grant only for a valid one. Any other authorization the student made at GitHub stays until they remove it under Settings, Applications. A revocation GitHub refuses changes nothing (502): retry. One whose outcome is unknown (timeout, dropped connection, 5xx) also answers 502, but the grant may still be deleted: the card then shows not_connected and a retry answers 409 GITHUB_LINK_IN_PROGRESS until it settles, after a short delay. Idempotent. Imported projects stay. Then the GitHub identity is unlinked at Auth0, so the same GitHub account can be connected to another Gradfolio account; `githubIdentity` says what happened: `unlinked`, `kept` (the student signs in with GitHub, and Auth0 cannot unlink a primary identity, so the GitHub sign-in stays on this account) or `none` (nothing was linked). A retry after a failed unlink finishes it. Reconnecting needs one fresh GitHub sign-in. `verified` falls back to the email.
          */
         delete: operations["disconnectGithub"];
         options?: never;
@@ -2144,7 +2144,9 @@ export interface components {
              * @enum {string}
              */
             language: "en" | "ru" | "am";
+            /** @description Sections to print, in print order: the order of this array is the order in the PDF. Only listed sections appear; a listed section with no data is omitted. */
             sections: ("contact" | "bio" | "education" | "experience" | "projects" | "skills" | "certifications")[];
+            /** @description Projects to print, in print order: the order of this array is the order in the Projects section. Omit it to print every visible project of yours, newest first. */
             projectIds?: string[];
             /** @default false */
             includePrivateProjects: boolean;
@@ -5901,6 +5903,8 @@ export interface operations {
                     "application/json": {
                         /** @enum {string} */
                         status: "not_connected";
+                        /** @enum {string} */
+                        githubIdentity: "unlinked" | "kept" | "none";
                     };
                 };
             };
@@ -5922,7 +5926,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description GITHUB_REVOKE_FAILED: GitHub did not confirm the revocation. When GitHub refused, nothing changed. When it timed out, dropped the connection or answered 5xx, the grant may still be deleted: the card shows not_connected and a retry answers 409 GITHUB_LINK_IN_PROGRESS until the outcome settles, after a short delay; retry shortly, and the next request then shows the true state */
+            /** @description GITHUB_REVOKE_FAILED: GitHub did not confirm the revocation. When GitHub refused, nothing changed. When it timed out, dropped the connection or answered 5xx, the grant may still be deleted: the card shows not_connected and a retry answers 409 GITHUB_LINK_IN_PROGRESS until the outcome settles, after a short delay; retry shortly, and the next request then shows the true state. GITHUB_UNLINK_FAILED: GitHub was revoked and the card shows not_connected, but Auth0 did not confirm unlinking the GitHub identity; retry to finish */
             502: {
                 headers: {
                     [name: string]: unknown;
