@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "./robots";
 
 describe("robots.txt", () => {
@@ -13,4 +13,18 @@ describe("robots.txt", () => {
     expect(disallow).not.toContain("/search");
     expect(disallow).not.toContain("/tags");
   });
+
+  it("points crawlers at the sitemap, as an absolute URL", () => {
+    vi.stubEnv("APP_BASE_URL", "https://gradfolio.example");
+    vi.stubEnv("VERCEL_ENV", "");
+    expect(robots().sitemap).toBe("https://gradfolio.example/sitemap.xml");
+  });
+
+  it("names no sitemap when the site's address is not configured", () => {
+    vi.stubEnv("APP_BASE_URL", "");
+    vi.stubEnv("VERCEL_ENV", "");
+    expect(robots().sitemap).toBeUndefined();
+  });
 });
+
+afterEach(() => vi.unstubAllEnvs());
