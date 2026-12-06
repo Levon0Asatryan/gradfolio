@@ -1,6 +1,15 @@
 "use client";
 
-import { FC, useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import {
+  FC,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { useRouter } from "next/navigation";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -37,6 +46,17 @@ export const SearchBox: FC<{ initialQuery: string }> = ({ initialQuery }) => {
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [active, setActive] = useState(-1);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Text typed into the server-rendered box before this script ran (a slow page, GF-QA-015):
+  // hydration leaves it in the DOM, but the first re-render would write `value` over it. Take
+  // it as the value before that happens; the debounce below then searches for it.
+  useLayoutEffect(() => {
+    const typed = inputRef.current?.value;
+    if (typed !== undefined && typed !== initialQuery) setValue(typed);
+    // Mount only: afterwards the DOM follows `value`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // The page re-rendered with `initialQuery`. If it is the echo of a search this box started,
   // the box already shows (or has moved past) it: writing it back would erase what was typed
@@ -122,6 +142,7 @@ export const SearchBox: FC<{ initialQuery: string }> = ({ initialQuery }) => {
         fullWidth
         type="search"
         name="q"
+        inputRef={inputRef}
         value={value}
         onChange={(e) => {
           setValue(e.target.value);
