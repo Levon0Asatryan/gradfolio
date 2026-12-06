@@ -1044,6 +1044,16 @@ export const en: Dictionary = {
       },
     },
   },
+  changePassword: {
+    title: "Password",
+    help: "You sign in with an email and a password. We email you a link to set a new one.",
+    button: "Change password",
+    sending: "Sending…",
+    sent: "We sent you an email with a link to set a new password. Check your inbox and spam folder.",
+    rateLimited: "You asked for this a moment ago. Wait a little and try again.",
+    failed: "Could not send the email. Try again later.",
+    signInAgain: "Sign in again to change your password.",
+  },
   deleteAccount: {
     title: "Delete account",
     body: "Removes your profile, every section, skills, projects, integrations and notifications. Your name stays on other people’s projects as plain text, without a photo or a link. This cannot be undone.",

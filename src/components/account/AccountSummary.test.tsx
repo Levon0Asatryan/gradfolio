@@ -24,10 +24,19 @@ const show = (result: AccountResult) =>
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 vi.mock("@/lib/profile/actions", () => ({ updateProfileAction: vi.fn() }));
+vi.mock("@/lib/account/passwordActions", () => ({ requestPasswordChangeAction: vi.fn() }));
 
 const SETTINGS = { isPublic: true, contactEmail: null };
 
 describe("AccountSummary", () => {
+  it("offers Change password only when the page says the sign-in has a password", () => {
+    const { unmount } = show({ me: ME, settings: SETTINGS });
+    expect(screen.queryByRole("button", { name: "Change password" })).not.toBeInTheDocument();
+    unmount();
+    show({ me: ME, settings: SETTINGS, canChangePassword: true });
+    expect(screen.getByRole("button", { name: "Change password" })).toBeInTheDocument();
+  });
+
   it("shows the account the API returned", () => {
     show({ me: ME, settings: SETTINGS });
     expect(screen.getByRole("heading", { name: "My Account" })).toBeInTheDocument();

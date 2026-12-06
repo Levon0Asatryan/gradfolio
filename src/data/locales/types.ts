@@ -947,6 +947,16 @@ export interface Dictionary {
       };
     };
   };
+  changePassword: {
+    title: string;
+    help: string;
+    button: string;
+    sending: string;
+    sent: string;
+    rateLimited: string;
+    failed: string;
+    signInAgain: string;
+  };
   deleteAccount: {
     title: string;
     body: string;
