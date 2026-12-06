@@ -276,6 +276,23 @@ describe("the list", () => {
     expect(actions.one).not.toHaveBeenCalled();
   });
 
+  it("a count read that started before Mark all as read cannot bring the old number back (GF-QA-009)", async () => {
+    mount();
+    await flush();
+    expect(count()).toBe("3");
+    // A count read starts (focus) and answers only after the mark-all.
+    let answer: (r: Response) => void = () => {};
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((r) => (answer = r)));
+    await act(async () => vi.advanceTimersByTime(5_000));
+    act(() => fireEvent.focus(window));
+    expect(countCalls()).toBe(2);
+    fireEvent.click(screen.getByText("mark-all"));
+    await flush();
+    expect(count()).toBe("0");
+    await act(async () => answer(new Response(JSON.stringify({ count: 3 }), { status: 200 })));
+    expect(count()).toBe("0");
+  });
+
   it("marks all read, and restores the rows and the count when it fails", async () => {
     withList({ items: [A, B], nextCursor: null });
     mount();

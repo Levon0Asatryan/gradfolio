@@ -257,7 +257,9 @@ export const NotificationsProvider: FC<{ children: ReactNode; pollMs?: number }>
   const markRead = useCallback(async (id: string) => {
     const target = itemsRef.current.find((n) => n.id === id);
     if (!target || target.read) return;
-    // Optimistic: the badge and the dot change at once; a failure puts them back.
+    // Optimistic: the badge and the dot change at once; a failure puts them back. A count read
+    // already in flight predates the change and is dropped (GF-QA-009).
+    countRequest.current += 1;
     setItems((c) => withRead(c, new Set([id]), true));
     setCount((c) => (c === null ? c : Math.max(0, c - 1)));
     setFailedIds((f) => {
@@ -275,6 +277,8 @@ export const NotificationsProvider: FC<{ children: ReactNode; pollMs?: number }>
   const markAllRead = useCallback(async () => {
     const unread = new Set(itemsRef.current.filter((n) => !n.read).map((n) => n.id));
     const before = countRef.current;
+    // A count read already in flight was answered before this change: drop it (GF-QA-009).
+    countRequest.current += 1;
     setMarkAllFailed(false);
     setItems((c) => withRead(c, "all", true));
     setCount(0);
@@ -324,6 +328,7 @@ export const NotificationsProvider: FC<{ children: ReactNode; pollMs?: number }>
       if (result.ok) {
         show(decision === "accept" ? "accepted" : "rejected");
         const unread = rows.filter((n) => !n.read).length;
+        countRequest.current += 1;
         if (unread > 0) setCount((c) => (c === null ? c : Math.max(0, c - unread)));
         // The API may or may not mark the notification read itself; asking again is harmless.
         for (const row of rows) void markNotificationReadAction(row.id);
