@@ -18,6 +18,7 @@ import {
   useBellLabel,
 } from "@/components/notifications/NotificationsBell";
 import { useNotifications } from "@/components/notifications/NotificationsProvider";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { NavCount } from "./NavCount";
 import { NavLink } from "./NavLink";
 import { activeHref, isActive, navItems } from "./navItems";
@@ -260,6 +261,7 @@ export const PhoneNavigation: FC<{ user?: NavUser | null }> = ({ user = null }) 
             <span>{t.common.logout}</span>
           </NavLink>
         )}
+        <LegalLinks onNavigate={() => setMore(false)} />
       </Drawer>
       {user && (
         <NotificationsSheet

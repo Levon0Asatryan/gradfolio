@@ -19,7 +19,8 @@ export interface Dictionary {
     privacyTitle: string;
     termsTitle: string;
     footerLabel: string;
-    footerNote: string;
+    navPrivacy: string;
+    navTerms: string;
     privacyLink: string;
     termsLink: string;
     legalLinksHelp: string;

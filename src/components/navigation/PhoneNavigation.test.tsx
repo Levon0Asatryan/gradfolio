@@ -26,6 +26,17 @@ const show = (user: { name: string } | null) =>
   );
 
 describe("PhoneNavigation", () => {
+  it("puts the privacy policy and the terms in the More sheet, and closes it on the way out", async () => {
+    show(null);
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    const sheet = screen.getByRole("dialog", { name: "More" });
+    expect(within(sheet).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+    fireEvent.click(within(sheet).getByRole("link", { name: "Privacy" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "More" })).not.toBeInTheDocument(),
+    );
+  });
+
   it("is marked so the 404 page can hide it before the first paint (M4 F4)", () => {
     show(null);
     expect(screen.getByRole("navigation", { name: "Main menu" })).toHaveAttribute("data-app-nav");
