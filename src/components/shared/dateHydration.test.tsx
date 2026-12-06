@@ -5,14 +5,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/components/i18n/LanguageContext";
 import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
 import ActivityFeed from "@/components/dashboard/ActivityFeed";
+import { SectionEditor } from "@/components/profile/edit/SectionEditor";
 import ExperienceList from "@/components/profile/ExperienceList";
 import ProjectMetadataCard from "@/components/project/ProjectMetadataCard";
 import IntegrationCard from "@/components/integrations/IntegrationCard";
 import RecentProjects from "@/components/dashboard/RecentProjects";
 import ProjectCard from "@/components/projects/ProjectCard";
+import { formatMonthRange } from "@/utils/helpers/formatDay";
 import { projectSummary } from "@/testing/fixtures";
 
 vi.mock("@/lib/projects/actions", () => ({ setDraftStateAction: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock("@/lib/profile/actions", () => ({
+  deleteEntryAction: vi.fn(),
+  reorderEntriesAction: vi.fn(),
+  saveEntryAction: vi.fn(),
+}));
 vi.mock("@/lib/dashboard/actions", () => ({ loadMoreActivitiesAction: vi.fn() }));
 
 /**
@@ -63,6 +71,19 @@ const cases: Array<[string, React.ReactElement]> = [
     />,
   ],
   ["an experience row", <ExperienceList key="x" items={[experience]} />],
+  [
+    "the owner's experience row",
+    <SectionEditor
+      key="o"
+      section="experience"
+      items={[{ id: "e1", title: "Intern", organization: "Acme", start: "2025-06", end: null }]}
+      describe={(e) => ({
+        primary: String(e.title),
+        secondary: formatMonthRange(String(e.start), null, "am", "Present"),
+        label: String(e.title),
+      })}
+    />,
+  ],
   [
     "a dashboard recent project",
     <RecentProjects
