@@ -184,6 +184,30 @@ for (const language of LANGUAGES) {
 test.describe("behaviour (en, desktop)", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
+  test("an empty month field draws its label above the placeholder, not over it", async ({
+    page,
+  }) => {
+    await fakeBucket(page);
+    const dialog = await openWizard(page, "e2e-lk");
+    await toReview(dialog);
+    // The new job has no end date, so its End month shows the "Select month" placeholder.
+    await dialog.locator("button[aria-expanded]").first().click();
+    const label = dialog.locator("label", { hasText: /^End .*: Month/ });
+    const placeholder = dialog.getByRole("combobox", { name: /End .*: Month/ });
+    await expect(placeholder).toHaveText("Select month");
+    // The drawn text of each, not their boxes: an outlined field's shrunk label sits on the
+    // border, inside the select's padded box, by design.
+    const textBox = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const r = range.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom };
+    };
+    const l = await label.evaluate(textBox);
+    const p = await placeholder.evaluate(textBox);
+    expect(l.bottom).toBeLessThanOrEqual(p.top + 1);
+  });
+
   test("only what is ticked is sent, duplicates cannot be ticked, no secret reaches the bucket or storage", async ({
     page,
   }) => {

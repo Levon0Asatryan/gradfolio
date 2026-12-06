@@ -1,6 +1,7 @@
 "use client";
 
 import { FC, memo } from "react";
+import NextLink from "next/link";
 import { Link, Stack, Typography } from "@mui/material";
 import { Panel } from "@/components/layout/Panel";
 import type { ProjectDetail } from "@/lib/api/types";
@@ -34,7 +35,7 @@ const ProjectMetadataCard: FC<ProjectMetadataCardProps> = ({
         {owner && (
           <Typography variant="body2">
             <strong>{t.common.owner}</strong>{" "}
-            <Link href={`/profile/${owner.id}`} underline="hover">
+            <Link component={NextLink} href={`/profile/${owner.id}`} underline="hover">
               {owner.name}
             </Link>
           </Typography>

@@ -1,5 +1,7 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@/components/i18n/LanguageContext";
+import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
 import { renderInApp } from "@/testing/render";
 
 const mocks = vi.hoisted(() => ({
@@ -148,13 +150,30 @@ describe("disconnect", () => {
     expect(within(alert).getByRole("button", { name: "Check status" })).toBeVisible();
   });
 
-  it("an unfinished Auth0 unlink says GitHub was revoked and asks for a retry", async () => {
-    mocks.disconnect.mockResolvedValue({ ok: false, code: "GITHUB_UNLINK_FAILED" });
-    const dialog = open();
+  it("an unfinished Auth0 unlink can be retried from the notice once the card reads not connected", async () => {
+    mocks.disconnect
+      .mockResolvedValueOnce({ ok: false, code: "GITHUB_UNLINK_FAILED" })
+      .mockResolvedValueOnce({ ok: true });
+    const { rerender } = renderInApp(<GithubCard github={on} />);
+    fireEvent.click(screen.getByRole("button", { name: "Disconnect" }));
+    const dialog = screen.getByRole("dialog", { name: "Disconnect GitHub?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Disconnect" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      /access was removed.*still linked.*Try again/,
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(/access was removed.*still linked.*Try again/);
+
+    // The refresh lands: GitHub is no longer connected, so the card offers Connect, not Disconnect.
+    rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <GithubCard github={off} />
+        </LanguageProvider>
+      </ThemeWrapper>,
     );
+    expect(screen.queryByRole("button", { name: "Disconnect" })).toBeNull();
+
+    fireEvent.click(within(screen.getByRole("alert")).getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(mocks.disconnect).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText(/disconnected/i)).toBeVisible();
   });
 
   it("a retry during the settling window is told to try again shortly", async () => {
