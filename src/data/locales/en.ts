@@ -1231,6 +1231,7 @@ export const en: Dictionary = {
     errTeamFull: "The team is full (20 people).",
     errDraft: "Publish the project before inviting people.",
     errNotFound: "That person or project could not be found.",
+    errInviteAccepted: "{name} has already accepted the invitation, so they stay on the team.",
     errRateLimited: "Too many requests. Try again in a moment.",
     errValidation: "Check the name and role, then try again.",
     errSignIn: "Sign in again to continue.",

@@ -123,7 +123,13 @@ export const TeamSection: FC<TeamSectionProps> = ({
       const result =
         kind === "leave"
           ? await leaveAction(projectId)
-          : await removeMemberAction(projectId, row.id);
+          : await removeMemberAction(projectId, row.id, kind === "cancel");
+      if (!result.ok && result.code === "INVITE_NOT_PENDING") {
+        // The invitee accepted first: nothing was removed. Say so and show the team as it is.
+        setConfirm(null);
+        done(text.errInviteAccepted.replace("{name}", row.name));
+        return;
+      }
       if (!result.ok) {
         setProblem(teamErrorText(result.code, t));
         return;

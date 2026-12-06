@@ -601,9 +601,18 @@ export function addExternalTeamMember(
   return request<TeamMember>({ method: "POST", path: teamPath(projectId, "/external"), body });
 }
 
-export async function removeTeamMember(projectId: string, memberId: string): Promise<void> {
+/**
+ * With `pendingOnly`, the API deletes the row only while it is still an invitation: one the
+ * invitee accepted meanwhile answers 409 `INVITE_NOT_PENDING` and stays (GF-QA-012).
+ */
+export async function removeTeamMember(
+  projectId: string,
+  memberId: string,
+  { pendingOnly = false }: { pendingOnly?: boolean } = {},
+): Promise<void> {
   if (!UUID.test(memberId)) throw new ApiError(404, "NOT_FOUND", "no such member");
-  await request<undefined>({ method: "DELETE", path: teamPath(projectId, `/${memberId}`) });
+  const query = pendingOnly ? "?status=pending" : "";
+  await request<undefined>({ method: "DELETE", path: teamPath(projectId, `/${memberId}${query}`) });
 }
 
 /** An accepted teammate leaves; the owner is told. */

@@ -53,12 +53,14 @@ export async function addExternalAction(
   return run(() => addExternalTeamMember(projectId, { name: parsed.name, role: parsed.role }));
 }
 
+/** `pendingOnly: true` cancels an invitation and never removes someone who accepted it. */
 export async function removeMemberAction(
   projectId: unknown,
   memberId: unknown,
+  pendingOnly?: unknown,
 ): Promise<TeamResult> {
   if (!isId(projectId) || !isId(memberId)) return invalid;
-  return run(() => removeTeamMember(projectId, memberId));
+  return run(() => removeTeamMember(projectId, memberId, { pendingOnly: pendingOnly === true }));
 }
 
 export async function leaveAction(projectId: unknown): Promise<TeamResult> {

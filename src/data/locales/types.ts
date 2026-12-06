@@ -1113,6 +1113,7 @@ export interface Dictionary {
     errTeamFull: string;
     errDraft: string;
     errNotFound: string;
+    errInviteAccepted: string;
     errRateLimited: string;
     errValidation: string;
     errSignIn: string;

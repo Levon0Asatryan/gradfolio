@@ -563,12 +563,14 @@ describe("team", () => {
       .mockResolvedValueOnce(json(201, { id: MID }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
       .mockResolvedValueOnce(json(200, { items: [] }));
     vi.stubGlobal("fetch", fetchMock);
     await expect(listProjectTeam(PID)).resolves.toEqual([{ id: MID }]);
     await inviteTeamMember(PID, { userId: MID, role: null });
     await addExternalTeamMember(PID, { name: "Ani" });
     await removeTeamMember(PID, MID);
+    await removeTeamMember(PID, MID, { pendingOnly: true });
     await leaveProjectTeam(PID);
     await lookupUsers("Ан и");
     const calls = fetchMock.mock.calls.map(
@@ -579,6 +581,7 @@ describe("team", () => {
       `POST /v1/projects/${PID}/team`,
       `POST /v1/projects/${PID}/team/external`,
       `DELETE /v1/projects/${PID}/team/${MID}`,
+      `DELETE /v1/projects/${PID}/team/${MID}?status=pending`,
       `DELETE /v1/projects/${PID}/team/me`,
       "GET /v1/users/lookup?q=%D0%90%D0%BD%20%D0%B8",
     ]);

@@ -95,12 +95,24 @@ describe("removeMemberAction and leaveAction", () => {
     api.removeTeamMember.mockResolvedValue(undefined);
     api.leaveProjectTeam.mockResolvedValue(undefined);
     expect(await removeMemberAction(P, U)).toEqual({ ok: true });
-    expect(api.removeTeamMember).toHaveBeenCalledWith(P, U);
+    expect(api.removeTeamMember).toHaveBeenCalledWith(P, U, { pendingOnly: false });
     expect(await leaveAction(P)).toEqual({ ok: true });
     expect(await removeMemberAction(P, "x")).toEqual({ ok: false, code: "VALIDATION_FAILED" });
     expect(await leaveAction("..")).toEqual({ ok: false, code: "VALIDATION_FAILED" });
     expect(api.removeTeamMember).toHaveBeenCalledTimes(1);
     expect(api.leaveProjectTeam).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels only a pending invitation when asked (GF-QA-012)", async () => {
+    api.removeTeamMember.mockRejectedValue(new ApiError(409, "INVITE_NOT_PENDING", "accepted"));
+    expect(await removeMemberAction(P, U, true)).toEqual({
+      ok: false,
+      code: "INVITE_NOT_PENDING",
+    });
+    expect(api.removeTeamMember).toHaveBeenCalledWith(P, U, { pendingOnly: true });
+    // Anything but `true` from the browser is the plain removal.
+    await removeMemberAction(P, U, "yes");
+    expect(api.removeTeamMember).toHaveBeenLastCalledWith(P, U, { pendingOnly: false });
   });
 
   it("passes the API's 404 through (someone else's project)", async () => {
