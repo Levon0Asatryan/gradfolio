@@ -206,6 +206,13 @@ describe("ProjectForm, create", () => {
     );
   });
 
+  it("names the terms boxes' clear button in the app language", () => {
+    renderInApp(<ProjectForm mode="create" initial={{ ...EMPTY_PROJECT, tags: ["iot"] }} />, "ru");
+    // MUI's clear button is shown on hover or focus; its title and aria-label carry the text.
+    expect(screen.getByTitle("Очистить")).toHaveAttribute("aria-label", "Очистить");
+    expect(screen.queryByTitle("Clear")).toBeNull();
+  });
+
   it("says how many items are allowed when there are too many, not how long one may be", async () => {
     // Seeded, not typed: 31 typed chips make this test slow on a CI runner and prove nothing more.
     const initial = {

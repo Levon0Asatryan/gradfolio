@@ -55,6 +55,9 @@ export const en: Dictionary = {
     },
   },
   common: {
+    clearField: "Clear",
+    openList: "Open list",
+    closeList: "Close list",
     myProjects: "My projects",
     publicProjects: "Public projects",
     people: "People",

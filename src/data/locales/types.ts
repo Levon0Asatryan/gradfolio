@@ -69,6 +69,10 @@ export interface Dictionary {
     >;
   };
   common: {
+    /** Screen-reader names of a combobox's clear and list buttons (MUI Autocomplete). */
+    clearField: string;
+    openList: string;
+    closeList: string;
     myProjects: string;
     publicProjects: string;
     people: string;

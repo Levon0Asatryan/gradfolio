@@ -57,6 +57,15 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("finding a user", () => {
+  it("names the search box's list button in the app language", async () => {
+    renderInApp(
+      <AddTeammateDialog open projectId={P} isDraft={false} onClose={onClose} onDone={onDone} />,
+      "am",
+    );
+    expect(await screen.findByRole("button", { name: "Բացել ցանկը" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Open" })).toBeNull();
+  });
+
   it("puts the cursor in the search field once the dialog is visible", async () => {
     show();
     await waitFor(() =>

@@ -55,6 +55,9 @@ export const ru: Dictionary = {
     },
   },
   common: {
+    clearField: "Очистить",
+    openList: "Открыть список",
+    closeList: "Закрыть список",
     myProjects: "Мои проекты",
     publicProjects: "Публичные проекты",
     people: "Люди",

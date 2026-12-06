@@ -27,6 +27,9 @@ export const TermsInput: FC<{
       multiple
       freeSolo
       autoSelect
+      clearText={t.common.clearField}
+      openText={t.common.openList}
+      closeText={t.common.closeList}
       id={id}
       options={[]}
       value={value}

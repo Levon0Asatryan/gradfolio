@@ -56,6 +56,9 @@ export const am: Dictionary = {
     },
   },
   common: {
+    clearField: "Մաքրել",
+    openList: "Բացել ցանկը",
+    closeList: "Փակել ցանկը",
     myProjects: "Իմ նախագծերը",
     publicProjects: "Հանրային նախագծեր",
     people: "Մարդիկ",
