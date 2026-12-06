@@ -184,9 +184,14 @@ describe("for the owner", () => {
     owner([member({ status: "pending", userId: "u-2", name: "Ben" })]);
     fireEvent.click(screen.getByRole("button", { name: "Cancel the invitation to Ben" }));
     fireEvent.click(await screen.findByRole("button", { name: "Cancel invitation" }));
-    expect(
-      await screen.findByText("Ben has already accepted the invitation, so they stay on the team."),
-    ).toBeVisible();
+    const notice = await screen.findByText(
+      "Ben has already accepted the invitation, so they stay on the team.",
+    );
+    expect(notice).toBeVisible();
+    // Nothing was cancelled: an information notice, not the success checkmark.
+    const alert = notice.closest('[role="alert"]') as HTMLElement;
+    expect(within(alert).queryByTestId("SuccessOutlinedIcon")).toBeNull();
+    expect(within(alert).getByTestId("InfoOutlinedIcon")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.queryByText("Invitation cancelled")).toBeNull();
     expect(nav.refresh).toHaveBeenCalled();

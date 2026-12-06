@@ -89,12 +89,15 @@ export const TeamSection: FC<TeamSectionProps> = ({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  // A change that did not happen (the invitee accepted first) is news, not a success.
+  const [toastSeverity, setToastSeverity] = useState<"success" | "info">("success");
   const cancelButton = useRef<HTMLButtonElement>(null);
 
   const rows: Row[] =
     isOwner && managed ? managed : members.map((m) => ({ ...m, status: "accepted" as const }));
 
-  const done = (message: string) => {
+  const done = (message: string, severity: "success" | "info" = "success") => {
+    setToastSeverity(severity);
     setToast(message);
     router.refresh();
   };
@@ -127,7 +130,7 @@ export const TeamSection: FC<TeamSectionProps> = ({
       if (!result.ok && result.code === "INVITE_NOT_PENDING") {
         // The invitee accepted first: nothing was removed. Say so and show the team as it is.
         setConfirm(null);
-        done(text.errInviteAccepted.replace("{name}", row.name));
+        done(text.errInviteAccepted.replace("{name}", row.name), "info");
         return;
       }
       if (!result.ok) {
@@ -405,7 +408,7 @@ export const TeamSection: FC<TeamSectionProps> = ({
         onClose={() => setToast(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
-        <Alert severity="success" onClose={() => setToast(null)} closeText={text.close}>
+        <Alert severity={toastSeverity} onClose={() => setToast(null)} closeText={text.close}>
           {toast}
         </Alert>
       </Snackbar>
