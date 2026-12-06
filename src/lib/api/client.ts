@@ -49,6 +49,7 @@ import type {
   SuggestionPage,
   SuggestionRefresh,
   SuggestionResolved,
+  VerificationEmailQueued,
 } from "./types";
 
 /**
@@ -539,8 +540,8 @@ export function replaceSkills(skills: string[]): Promise<{ skills: string[] }> {
  * (`resendVerificationEmail`). For an unconfirmed `auth0|` login. 409
  * `EMAIL_ALREADY_VERIFIED` / `VERIFICATION_NOT_APPLICABLE`, 429 (with `retryAfter`), 503.
  */
-export function resendVerificationEmail(): Promise<{ queued: true }> {
-  return request<{ queued: true }>({ method: "POST", path: "/v1/me/verification-email" });
+export function resendVerificationEmail(): Promise<VerificationEmailQueued> {
+  return request<VerificationEmailQueued>({ method: "POST", path: "/v1/me/verification-email" });
 }
 
 /** Deletes the caller's account and all its data (`deleteMe`). The login itself stays: sign out afterwards. */

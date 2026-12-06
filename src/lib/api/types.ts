@@ -124,3 +124,7 @@ type ResumeSchema = components["schemas"]["ResumeRequest"];
 export type ResumeRequest = Omit<ResumeSchema, "language" | "includePrivateProjects"> &
   Partial<Pick<ResumeSchema, "language" | "includePrivateProjects">>;
 export type EmailPreferences = components["schemas"]["EmailPreferences"];
+
+/** The confirmation email was queued, `POST /v1/me/verification-email` (`resendVerificationEmail`). */
+export type VerificationEmailQueued =
+  paths["/v1/me/verification-email"]["post"]["responses"][202]["content"]["application/json"];

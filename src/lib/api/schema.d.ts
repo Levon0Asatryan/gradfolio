@@ -99,7 +99,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/healthz": {
+    "/health/live": {
         parameters: {
             query?: never;
             header?: never;
@@ -108,9 +108,29 @@ export interface paths {
         };
         /**
          * Liveness: the process is running
-         * @description Touches no dependency, so it stays 200 while the database is down.
+         * @description Touches no dependency, so it stays 200 while the database is down. Reachable on Cloud Run, unlike `/healthz`.
          */
         get: operations["liveness"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/healthz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Liveness, legacy path
+         * @description Same answer as `/health/live`. Kept for internal probes; Cloud Run reserves paths ending in `z` on `*.run.app` and answers its own 404, so use `/health/live` there.
+         */
+        get: operations["livenessLegacy"];
         put?: never;
         post?: never;
         delete?: never;
@@ -177,6 +197,26 @@ export interface paths {
          * @description Sets `onboarded` on `GET /v1/me`. Idempotent: a repeat call keeps the first timestamp.
          */
         post: operations["completeOnboarding"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/verification-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend the sign-up confirmation email
+         * @description For an unconfirmed `auth0|` (email and password) login: asks Auth0 to email a new confirmation link. Rate-limited per user (1 a minute, 5 a day). Reachable while the email is unconfirmed, so any "email must be verified" guard must allow this route.
+         */
+        post: operations["resendVerificationEmail"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2383,6 +2423,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such account of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -2449,6 +2498,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2709,6 +2767,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such profile or project of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -2748,6 +2815,29 @@ export interface operations {
         };
     };
     liveness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Alive */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "ok";
+                    };
+                };
+            };
+        };
+    };
+    livenessLegacy: {
         parameters: {
             query?: never;
             header?: never;
@@ -2848,6 +2938,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -2886,6 +2985,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2970,6 +3078,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: the account no longer exists */
             404: {
                 headers: {
@@ -2989,6 +3106,83 @@ export interface operations {
                 };
             };
             /** @description AUTH_UNAVAILABLE: Auth0 signing keys unreachable, or DATABASE_UNAVAILABLE: MySQL unreachable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    resendVerificationEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Auth0 queued the email */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        queued: true;
+                    };
+                };
+            };
+            /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description NOT_FOUND: the account no longer exists */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_ALREADY_VERIFIED: nothing to resend (no Auth0 call); or VERIFICATION_NOT_APPLICABLE: not an `auth0|` login (a social provider vouches for its email) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description RATE_LIMITED: over the per-minute or per-day budget; see Retry-After */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INTEGRATION_UNAVAILABLE: Auth0 Management API not configured or failing, AUTH_UNAVAILABLE or DATABASE_UNAVAILABLE */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3019,6 +3213,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3102,6 +3305,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3241,6 +3453,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -3346,6 +3567,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such project of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -3439,6 +3669,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3616,6 +3855,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description LIMIT_REACHED: the user holds the maximum number of projects */
             409: {
                 headers: {
@@ -3692,6 +3940,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such project of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -3751,6 +4008,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3833,6 +4099,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such attachment of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -3900,6 +4175,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3994,6 +4278,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such project of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -4071,6 +4364,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4203,6 +4505,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such project of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -4267,6 +4578,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4350,6 +4670,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -4405,6 +4734,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4489,6 +4827,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such project of the caller’s, or no such member of it */
             404: {
                 headers: {
@@ -4549,6 +4896,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4623,6 +4979,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such project, or no invitation for the caller */
             404: {
                 headers: {
@@ -4681,6 +5046,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4759,6 +5133,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -4811,6 +5194,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4877,6 +5269,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -4917,6 +5318,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4971,6 +5381,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -5011,6 +5430,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5067,6 +5495,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6615,6 +7052,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description RATE_LIMITED: over budget; see the Retry-After header */
             429: {
                 headers: {
@@ -6742,6 +7188,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such suggestion of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -6811,6 +7266,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6905,6 +7369,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description LIMIT_REACHED: the section is full */
             409: {
                 headers: {
@@ -6954,6 +7427,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7040,6 +7522,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such education entry of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -7105,6 +7596,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7199,6 +7699,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description LIMIT_REACHED: the section is full */
             409: {
                 headers: {
@@ -7248,6 +7757,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7334,6 +7852,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such experience entry of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -7399,6 +7926,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7489,6 +8025,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description LIMIT_REACHED: the section is full */
             409: {
                 headers: {
@@ -7538,6 +8083,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7621,6 +8175,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description NOT_FOUND: no such certification entry of the caller's (someone else's id answers the same) */
             404: {
                 headers: {
@@ -7686,6 +8249,15 @@ export interface operations {
             };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
