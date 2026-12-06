@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { NextRequest, NextResponse } from "next/server";
-import { AccessTokenError, AccessTokenErrorCode } from "@auth0/nextjs-auth0/errors";
+import { AccessTokenError, AccessTokenErrorCode, OAuth2Error } from "@auth0/nextjs-auth0/errors";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sdk = vi.hoisted(() => ({
@@ -109,16 +109,31 @@ describe("proxy renews an expired access token", () => {
     expect(sdk.getAccessToken).not.toHaveBeenCalled();
   });
 
+  // As the SDK builds them (shapes run against the real SDK in refreshFailure.test.ts).
+  const refreshFailed = (code: string) =>
+    new AccessTokenError(
+      AccessTokenErrorCode.FAILED_TO_REFRESH_TOKEN,
+      "refresh failed",
+      new OAuth2Error({ code, message: "" }),
+    );
+
   it("a protected page whose token cannot be renewed is sent to the prompt, not served", async () => {
     sdk.getSession.mockResolvedValue({ user: { sub: "google-oauth2|1" } });
-    sdk.getAccessToken.mockRejectedValue(
-      new AccessTokenError(AccessTokenErrorCode.FAILED_TO_REFRESH_TOKEN, "revoked"),
-    );
+    sdk.getAccessToken.mockRejectedValue(refreshFailed("invalid_grant"));
     const res = await proxy(request("/projects?sort=oldest"));
     expect(res.status).toBe(307);
     const location = new URL(res.headers.get("location") ?? "");
     expect(location.pathname).toBe("/sign-in");
     expect(location.searchParams.get("returnTo")).toBe("/projects?sort=oldest");
+  });
+
+  it("Auth0 down for a moment is 'try again', not the sign-in prompt (GF-QA-004)", async () => {
+    sdk.getSession.mockResolvedValue({ user: { sub: "google-oauth2|1" } });
+    sdk.getAccessToken.mockRejectedValue(refreshFailed("unknown_error"));
+    const res = await proxy(request("/projects"));
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("30");
+    expect(await res.text()).toContain("temporarily unavailable");
   });
 
   it("an unexpected renewal failure on a protected page fails closed (503)", async () => {

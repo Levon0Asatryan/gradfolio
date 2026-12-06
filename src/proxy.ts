@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AccessTokenError } from "@auth0/nextjs-auth0/errors";
 import { auth0 } from "@/lib/auth0";
+import { needsSignIn } from "@/lib/auth/refreshFailure";
 import { isProtectedPath } from "@/lib/auth/routePolicy";
 
 /**
@@ -33,8 +33,10 @@ const LOGOUT_LANDING_COOKIE = "gradfolio_logout_landing";
  *
  * A session whose token cannot be renewed (revoked or lost refresh token) is no longer a
  * session. On a protected page that is a redirect to login, never a normal render
- * (`"reauthenticate"`). Any other failure is thrown, so the caller fails closed (503). On a
- * public page nothing is lost by carrying on: the page asks for the token itself.
+ * (`"reauthenticate"`). Any other failure, Auth0 answering 503 included, is thrown, so the
+ * caller fails closed with "temporarily unavailable" (503) and the session survives for the
+ * retry (GF-QA-004). On a public page nothing is lost by carrying on: the page asks for the
+ * token itself.
  */
 async function refreshExpiredToken(
   request: NextRequest,
@@ -46,7 +48,7 @@ async function refreshExpiredToken(
     return "ok";
   } catch (error) {
     if (!protectedPath) return "ok";
-    if (error instanceof AccessTokenError) return "reauthenticate";
+    if (needsSignIn(error)) return "reauthenticate";
     throw error;
   }
 }
