@@ -106,6 +106,14 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<FailedAttachment[]>([]);
 
+  // The page re-read the list (router.refresh after ORDER_STALE or NOT_FOUND, or any other
+  // refresh): the server's list replaces ours, so a removed item does not linger (GF-QA-007).
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial && JSON.stringify(seen) !== JSON.stringify(initial)) {
+    setSeen(initial);
+    setRows(initial.map(fromApi));
+  }
+
   // Attachments a create could not save come back here (client storage, set by the create form).
   useEffect(() => {
     if (!projectId) return;

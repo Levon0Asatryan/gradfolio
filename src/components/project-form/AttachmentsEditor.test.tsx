@@ -1,5 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@/components/i18n/LanguageContext";
+import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
 import { renderInApp } from "@/testing/render";
 import type { ProjectAttachment } from "@/lib/api/types";
 import { AttachmentsEditor, failedKey } from "./AttachmentsEditor";
@@ -65,6 +67,23 @@ describe("AttachmentsEditor, live", () => {
     await waitFor(() => expect(names()[0]).toContain("Item b"));
     expect(act_.reorder).toHaveBeenCalledWith("p1", ["b", "a", "c"]);
     expect(screen.getByText("Moved to position 2 of 3.")).toBeInTheDocument();
+  });
+
+  it("shows the server's list once the page re-reads it after ORDER_STALE (GF-QA-007)", async () => {
+    act_.reorder.mockResolvedValue({ ok: false, code: "ORDER_STALE" });
+    const view = live();
+    fireEvent.click(screen.getByRole("button", { name: "Move Item a down" }));
+    await screen.findByRole("alert");
+    // router.refresh() re-renders the page: Item b was removed in another session.
+    view.rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <AttachmentsEditor projectId="p1" initial={[att("a"), att("c")]} />
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    await waitFor(() => expect(names()).toHaveLength(2));
+    expect(screen.queryByText("Item b")).toBeNull();
   });
 
   it("keeps the old order and reloads when the API says the list is stale", async () => {
