@@ -1162,5 +1162,13 @@ export interface Dictionary {
     steps: string;
     continue: string;
     signOut: string;
+    resend: string;
+    resending: string;
+    resendSent: string;
+    resendAlreadyVerified: string;
+    resendLimited: string;
+    /** `{seconds}` is the API's Retry-After. */
+    resendLimitedAfter: string;
+    resendUnavailable: string;
   };
 }

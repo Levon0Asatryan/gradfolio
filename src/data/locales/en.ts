@@ -1281,5 +1281,13 @@ export const en: Dictionary = {
       "After you open the link, come back here and continue. Cannot find the email? Check the spam folder.",
     continue: "I have confirmed it, continue",
     signOut: "Sign out",
+    resend: "Resend email",
+    resending: "Sending…",
+    resendSent: "Sent. Check your inbox and the spam folder.",
+    resendAlreadyVerified:
+      "Your address is already confirmed. Use “I have confirmed it, continue”.",
+    resendLimited: "Too many requests. Try again in a minute.",
+    resendLimitedAfter: "Too many requests. Try again in {seconds} s.",
+    resendUnavailable: "We could not send the email right now. Please try again later.",
   },
 };

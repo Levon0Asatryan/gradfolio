@@ -194,6 +194,15 @@ function handle(req: IncomingMessage, res: ServerResponse) {
   if (url.pathname.startsWith("/v1/me/integrations")) return integrations(req, res, url.pathname);
   if (url.pathname.startsWith("/v1/me/suggestions")) return suggestions(req, res, url.pathname);
   if (url.pathname === `/v1/users/${SUG_OWNER}`) return suggestionsProfile(req, res);
+  if (url.pathname === "/v1/me/verification-email" && req.method === "POST") {
+    // Scenario by token prefix: `e2e-ver-*` queues (202), `e2e-verlimit-*` is 429 with Retry-After.
+    const token = (req.headers.authorization ?? "").replace(/^Bearer /, "");
+    if (token.startsWith("e2e-verlimit-")) {
+      res.writeHead(429, { "content-type": "application/json", "retry-after": "42" });
+      return res.end(JSON.stringify({ code: "RATE_LIMITED", message: "slow down" }));
+    }
+    return send(res, 202, { queued: true });
+  }
   if (url.pathname === "/v1/me" || url.pathname === "/v1/me/profile")
     return account(req, res, url.pathname);
   if (
