@@ -19,6 +19,7 @@ const {
   reorderEntries,
   replaceSkills,
   deleteMe,
+  resendVerificationEmail,
   getProject,
   listMyProjects,
   createProject,
@@ -668,6 +669,47 @@ describe("integrations", () => {
     await expect(disconnectGithub()).rejects.toMatchObject({
       status: 502,
       code: "GITHUB_REVOKE_FAILED",
+    });
+  });
+});
+
+describe("resendVerificationEmail", () => {
+  it("POSTs /v1/me/verification-email with the token and no body", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(json(202, { queued: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(resendVerificationEmail()).resolves.toEqual({ queued: true });
+    const [url, init] = call(fetchMock);
+    expect([init.method, url.pathname, init.body]).toEqual([
+      "POST",
+      "/v1/me/verification-email",
+      undefined,
+    ]);
+    expect(init.headers.Authorization).toBe("Bearer tok-123");
+  });
+
+  it.each([
+    [409, "EMAIL_ALREADY_VERIFIED"],
+    [409, "VERIFICATION_NOT_APPLICABLE"],
+    [503, "INTEGRATION_UNAVAILABLE"],
+  ])("surfaces %s %s", async (status, code) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(status, { code, message: "x" })));
+    await expect(resendVerificationEmail()).rejects.toMatchObject({ status, code });
+  });
+
+  it("carries Retry-After of a 429", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ code: "RATE_LIMITED", message: "x" }), {
+          status: 429,
+          headers: { "Content-Type": "application/json", "Retry-After": "42" },
+        }),
+      ),
+    );
+    await expect(resendVerificationEmail()).rejects.toMatchObject({
+      status: 429,
+      code: "RATE_LIMITED",
+      retryAfter: 42,
     });
   });
 });

@@ -13,7 +13,8 @@ vi.mock("@/lib/auth0", () => ({ auth0: sdk }));
 const { proxy, config } = await import("./proxy");
 
 const ORIGIN = "https://gradfolio.test";
-const request = (path: string) => new NextRequest(new URL(path, ORIGIN));
+const request = (path: string, init?: { method: string }) =>
+  new NextRequest(new URL(path, ORIGIN), init);
 const sdkResponse = () => NextResponse.next({ headers: { "x-from-sdk": "1" } });
 
 beforeEach(() => {
@@ -171,6 +172,22 @@ describe("proxy, unconfirmed email (GF-QA-016)", () => {
     const res = await proxy(request("/api/notifications/unread-count"));
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ code: "EMAIL_NOT_VERIFIED" });
+  });
+
+  it("lets it POST the resend route, and only that route and method", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    const post = await proxy(request("/api/me/verification-email", { method: "POST" }));
+    expect(post.status).toBe(200);
+    expect(post.headers.get("x-from-sdk")).toBe("1");
+    const refused: [string, string][] = [
+      ["/api/me/verification-email", "GET"],
+      ["/api/account", "POST"],
+      ["/api/me/verification-email/x", "POST"],
+    ];
+    for (const [path, method] of refused) {
+      const res = await proxy(request(path, { method }));
+      expect(res.status).toBe(403);
+    }
   });
 
   it("serves /verify-email itself, and static files", async () => {
