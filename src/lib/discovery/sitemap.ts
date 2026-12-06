@@ -1,7 +1,13 @@
 import type { MetadataRoute } from "next";
 
 /** Public pages with no data behind them. The dashboard and every page of the owner need a login. */
-export const STATIC_PATHS = ["/search", "/browse/projects", "/browse/people"] as const;
+export const STATIC_PATHS = [
+  "/search",
+  "/browse/projects",
+  "/browse/people",
+  "/privacy",
+  "/terms",
+] as const;
 
 /** The API's page maximum for discovery lists (`DISCOVERY_PAGE_MAX`). */
 export const SITEMAP_PAGE_SIZE = 30;

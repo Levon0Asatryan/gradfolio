@@ -76,10 +76,12 @@ describe("sitemapEntries", () => {
       "https://gradfolio.example/search",
       "https://gradfolio.example/browse/projects",
       "https://gradfolio.example/browse/people",
+      "https://gradfolio.example/privacy",
+      "https://gradfolio.example/terms",
       `https://gradfolio.example/profile/${id(1)}`,
       `https://gradfolio.example/projects/${id(2)}`,
     ]);
-    expect(entries[4]?.lastModified).toEqual(new Date("2026-11-30T10:00:00.000Z"));
+    expect(entries[6]?.lastModified).toEqual(new Date("2026-11-30T10:00:00.000Z"));
   });
 
   it("never lists a page that needs a login", () => {
