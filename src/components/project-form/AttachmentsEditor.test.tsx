@@ -252,15 +252,31 @@ describe("AttachmentsEditor, live", () => {
     expect(
       await screen.findByText(/1 attachment\(s\) were not saved with the project/),
     ).toBeVisible();
-    expect(sessionStorage.getItem(failedKey("p1"))).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Add again" }));
     await waitFor(() => expect(names()).toHaveLength(4));
+    // Added: nothing is left to offer after a reload.
+    expect(sessionStorage.getItem(failedKey("p1"))).toBeNull();
     expect(act_.add).toHaveBeenCalledWith("p1", {
       type: "link",
       url: "https://lost.test",
       title: "Lost",
     });
     expect(screen.queryByText(/were not saved with the project/)).toBeNull();
+  });
+
+  it("still offers Add again after a reload, until the attachment is added (GF-QA-008)", async () => {
+    sessionStorage.setItem(
+      failedKey("p1"),
+      JSON.stringify([{ type: "link", url: "https://lost.test", title: "Lost" }]),
+    );
+    const first = live();
+    await screen.findByText(/1 attachment\(s\) were not saved with the project/);
+    first.unmount(); // the reload
+    live();
+    expect(
+      await screen.findByText(/1 attachment\(s\) were not saved with the project/),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add again" })).toBeVisible();
   });
 
   it("ignores stored failures that are not attachments", async () => {

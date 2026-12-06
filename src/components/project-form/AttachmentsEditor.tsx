@@ -118,21 +118,21 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
   useEffect(() => {
     if (!projectId) return;
     try {
+      // Kept in storage until each one is added again, so a reload still offers them (GF-QA-008).
       const raw = sessionStorage.getItem(failedKey(projectId));
       if (!raw) return;
-      sessionStorage.removeItem(failedKey(projectId));
       const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setFailed(
-          parsed.filter(
+      const valid = Array.isArray(parsed)
+        ? parsed.filter(
             (x): x is FailedAttachment =>
               typeof x === "object" &&
               x !== null &&
               typeof (x as FailedAttachment).url === "string" &&
               typeof (x as FailedAttachment).type === "string",
-          ),
-        );
-      }
+          )
+        : [];
+      if (valid.length === 0) sessionStorage.removeItem(failedKey(projectId));
+      setFailed(valid);
     } catch {
       // Storage can be blocked; the user can add the attachments again by hand.
     }
@@ -235,7 +235,14 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
     );
     if (value) {
       setRows((prev) => [...prev, fromApi(value)]);
-      setFailed((prev) => prev.filter((_f, i) => i !== index));
+      const rest = failed.filter((_f, i) => i !== index);
+      setFailed(rest);
+      try {
+        if (rest.length === 0) sessionStorage.removeItem(failedKey(projectId));
+        else sessionStorage.setItem(failedKey(projectId), JSON.stringify(rest));
+      } catch {
+        // Blocked storage: this page still shows the rest; a reload would not.
+      }
     }
   }
 
