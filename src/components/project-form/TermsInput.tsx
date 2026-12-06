@@ -8,7 +8,9 @@ import { normalizeTerms } from "@/lib/projects/form";
 /**
  * Technologies or tags: type a word, Enter adds it, Backspace on an empty box
  * removes the last, each chip has a remove button. Case-insensitive duplicates
- * and blanks are dropped the way the API drops them.
+ * and blanks are dropped the way the API drops them. A word still in the box when
+ * it loses focus (clicking Save, tabbing away) is added too (`autoSelect`), so Save
+ * never drops what the user can see typed (like GF-QA-005 for skills).
  */
 export const TermsInput: FC<{
   id: string;
@@ -24,6 +26,7 @@ export const TermsInput: FC<{
     <Autocomplete
       multiple
       freeSolo
+      autoSelect
       id={id}
       options={[]}
       value={value}
