@@ -27,3 +27,17 @@ export const formatMonth = (iso: string, language: Language): string => {
     timeZone: "UTC",
   }).format(d);
 };
+
+/**
+ * A `YYYY-MM` range ("Feb 2025 – Present") in the UI language. The owner's list and the
+ * guest's list both use it, so one profile reads the same to both (D-1).
+ */
+export const formatMonthRange = (
+  start: string,
+  end: string | null,
+  language: Language,
+  presentText: string,
+): string => {
+  const month = (ym: string) => formatMonth(`${ym}-01T00:00:00Z`, language);
+  return `${month(start)} – ${end ? month(end) : presentText}`;
+};
