@@ -180,7 +180,8 @@ export const getTheme = (mode: PaletteMode): ThemeOptions => {
           standard: { color: k.text },
         },
       },
-      MuiLink: { defaultProps: { underline: "hover" } },
+      // Always underlined: a link inside a sentence must not rely on colour alone (axe link-in-text-block, F-5).
+      MuiLink: { defaultProps: { underline: "always" } },
       MuiTooltip: {
         styleOverrides: { tooltip: { borderRadius: 8, fontWeight: 600, fontSize: "0.8125rem" } },
       },
