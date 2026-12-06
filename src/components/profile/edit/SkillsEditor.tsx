@@ -79,15 +79,22 @@ export const SkillsEditor: FC<{ skills: string[]; icon?: ReactNode }> = ({ skill
 
   async function save() {
     if (busy) return;
+    // A skill typed but not added with Add is part of what Save means (GF-QA-005): send it, or
+    // refuse with the reason; never report success without it.
+    const typed = draft.trim();
+    if (typed && !fits(typed, LIMITS.term)) return setTooLong(true);
+    const toSend =
+      typed && !list.some((s) => s.toLowerCase() === typed.toLowerCase()) ? [...list, typed] : list;
     setBusy(true);
     setFailure(null);
     try {
-      const result = await replaceSkillsAction(list);
+      const result = await replaceSkillsAction(toSend);
       if (result.ok) {
         // Show the API's canonical list (spelling, dedupe), not the local draft; a refresh keeps client state.
-        const kept = result.skills ?? list;
+        const kept = result.skills ?? toSend;
         setBaseline(kept);
         setList(kept);
+        setDraft("");
         setEditing(false);
         setToast(t.sectionEdit.skillsSaved);
         router.refresh();

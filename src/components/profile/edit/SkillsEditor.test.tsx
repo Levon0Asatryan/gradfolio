@@ -42,6 +42,25 @@ describe("SkillsEditor", () => {
     await waitFor(() => expect(nav.refresh).toHaveBeenCalled());
   });
 
+  it("Save takes a typed skill that was not added with Add (GF-QA-005)", async () => {
+    action.replaceSkillsAction.mockResolvedValue({ ok: true, skills: ["TypeScript", "Rust"] });
+    show();
+    fireEvent.change(screen.getByLabelText("New Skill"), { target: { value: " Rust " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save skills" }));
+    await waitFor(() =>
+      expect(action.replaceSkillsAction).toHaveBeenCalledWith(["TypeScript", "Rust"]),
+    );
+    expect(await screen.findByText("Rust")).toBeInTheDocument();
+  });
+
+  it("Save refuses a typed skill past 255 characters instead of dropping it", () => {
+    show();
+    fireEvent.change(screen.getByLabelText("New Skill"), { target: { value: "x".repeat(256) } });
+    fireEvent.click(screen.getByRole("button", { name: "Save skills" }));
+    expect(action.replaceSkillsAction).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("New Skill")).toHaveAttribute("aria-invalid", "true");
+  });
+
   it("does not show a case-insensitive duplicate the server would collapse", () => {
     show();
     add("typescript");
