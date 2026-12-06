@@ -11,7 +11,7 @@ import Typography from "@mui/material/Typography";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import type { DashboardProject } from "@/lib/api/types";
 import Alert from "@mui/material/Alert";
-import { formatDay } from "@/utils/helpers/formatDay";
+import { useMoment } from "@/utils/helpers/useMoment";
 import DraftChip from "@/components/shared/DraftChip";
 import { PublishButton } from "@/components/project/PublishButton";
 import { PublishStatus, usePublishStatus } from "@/components/project/PublishStatus";
@@ -28,7 +28,8 @@ export interface RecentProjectsProps {
 const SHOWN = 3;
 
 const RecentProjectCard: FC<{ project: DashboardProject }> = ({ project: p }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
+  const moment = useMoment();
   const publishStatus = usePublishStatus();
   // The dashboard's list comes from the server; show a quick publish at once, then the refresh agrees.
   const [publishedHere, setPublishedHere] = useState(false);
@@ -72,7 +73,7 @@ const RecentProjectCard: FC<{ project: DashboardProject }> = ({ project: p }) =>
           ))}
         </Box>
         <Typography variant="caption" color="text.secondary" suppressHydrationWarning>
-          {formatDay(p.updatedAt, language)}
+          {moment(p.updatedAt)}
         </Typography>
       </CardActionArea>
       {/* Outside the link: a button inside a link is nested interactive content. */}

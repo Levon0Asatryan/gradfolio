@@ -7,8 +7,7 @@ import DetailDialog from "./shared/DetailDialog";
 import type { Experience } from "@/lib/api/types";
 
 import { useLanguage } from "@/components/i18n/LanguageContext";
-
-const MONTH_LOCALE = { en: "en-US", ru: "ru-RU", am: "hy-AM" } as const;
+import { formatMonthRange } from "@/utils/helpers/formatDay";
 
 export interface ExperienceListProps {
   items: Experience[];
@@ -23,16 +22,8 @@ const ExperienceList: FC<ExperienceListProps> = ({ items }) => {
 
   const active = useMemo(() => items.find((e) => e.id === openId), [items, openId]);
 
-  // YYYY-MM in the UI language and UTC, so the server and the browser print the same.
-  const formatRange = (start: string, end: string | null) => {
-    const fmt = (s: string) =>
-      new Date(`${s}-01T00:00:00Z`).toLocaleString(MONTH_LOCALE[language], {
-        year: "numeric",
-        month: "short",
-        timeZone: "UTC",
-      });
-    return `${fmt(start)} – ${end ? fmt(end) : t.common.present}`;
-  };
+  const formatRange = (start: string, end: string | null) =>
+    formatMonthRange(start, end, language, t.common.present);
 
   return (
     <SectionCard title={t.profile.experience}>

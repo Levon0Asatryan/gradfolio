@@ -144,7 +144,11 @@ export const SectionEditor: FC<{
                 <ListItemText
                   primary={d.primary}
                   secondary={d.secondary}
-                  slotProps={{ primary: { sx: { fontWeight: 800 } } }}
+                  slotProps={{
+                    primary: { sx: { fontWeight: 800 } },
+                    // Month names depend on the machine's ICU data (server and browser can differ).
+                    secondary: { suppressHydrationWarning: true },
+                  }}
                 />
                 <Stack direction="row" alignItems="center" flexShrink={0}>
                   {items.length > 1 && (

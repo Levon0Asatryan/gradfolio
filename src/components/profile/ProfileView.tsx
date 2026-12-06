@@ -11,6 +11,7 @@ import Grid from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 import type { Profile } from "@/lib/api/types";
+import { formatMonthRange } from "@/utils/helpers/formatDay";
 import ProfileHeader from "./ProfileHeader";
 import { ResumeDownload } from "./ResumeDownload";
 import { ProfileHeaderForm } from "./ProfileHeaderForm";
@@ -32,7 +33,7 @@ import { PageContainer } from "@/components/layout/PageContainer";
  */
 export const ProfileView: FC<{ profile: Profile }> = ({ profile }) => {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   // No global edit mode: the owner edits each part where it is (pencil, Add), one part at a time.
@@ -102,7 +103,12 @@ export const ProfileView: FC<{ profile: Profile }> = ({ profile }) => {
                 items={profile.experience as unknown as EditableItem[]}
                 describe={(e) => ({
                   primary: `${e.title} • ${e.organization}`,
-                  secondary: `${e.start} – ${e.end ?? t.common.present}`,
+                  secondary: formatMonthRange(
+                    String(e.start),
+                    e.end ? String(e.end) : null,
+                    language,
+                    t.common.present,
+                  ),
                   label: `${e.title}, ${e.organization}`,
                 })}
               />

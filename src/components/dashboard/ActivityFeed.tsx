@@ -11,7 +11,7 @@ import VisibilityIcon from "@mui/icons-material/Visibility";
 import type { Activity } from "@/lib/api/types";
 import { isActivityKey } from "@/lib/dashboard/activityKeys";
 import { loadMoreActivitiesAction } from "@/lib/dashboard/actions";
-import { formatDay } from "@/utils/helpers/formatDay";
+import { useMoment } from "@/utils/helpers/useMoment";
 import { Panel } from "@/components/layout/Panel";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 
@@ -43,7 +43,8 @@ function entryHref(activity: Activity): string | null {
 }
 
 const ActivityFeed: FC<ActivityFeedProps> = ({ items, initialPageSize = 5 }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
+  const moment = useMoment();
   const templates: Record<string, string> = t.dashboard.activity;
   const [shown, setShown] = useState<Activity[] | null>(items);
   // `undefined`: still on the dashboard's own few; a string: the cursor of the next page;
@@ -148,7 +149,7 @@ const ActivityFeed: FC<ActivityFeedProps> = ({ items, initialPageSize = 5 }) => 
                     )}
                   </Typography>
                   <Typography variant="caption" color="text.secondary" suppressHydrationWarning>
-                    {formatDay(a.timestamp, language)}
+                    {moment(a.timestamp)}
                   </Typography>
                 </Box>
               </Box>

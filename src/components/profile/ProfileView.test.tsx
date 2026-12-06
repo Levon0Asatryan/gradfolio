@@ -50,6 +50,17 @@ describe("ProfileView", () => {
     expect(screen.getByText("Ecoroute")).toBeInTheDocument();
   });
 
+  it("writes experience dates the same way to the owner and to a visitor (D-1)", () => {
+    const experience = [{ ...PROFILE.experience[0]!, id: "x1", start: "2025-02", end: null }];
+    const { unmount } = show({ isOwner: false, experience });
+    const visitor = screen.getByText(/Feb 2025/).textContent;
+    unmount();
+    show({ isOwner: true, experience });
+    const owner = screen.getByText(/Feb 2025/).textContent;
+    expect(owner).toBe("Feb 2025 – Present");
+    expect(owner).toBe(visitor);
+  });
+
   it("shows the real category, and marks draft and private projects", () => {
     show();
     expect(screen.getByText("Hackathon")).toBeInTheDocument();

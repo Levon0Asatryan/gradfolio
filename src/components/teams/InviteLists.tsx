@@ -21,19 +21,12 @@ import type { Dictionary } from "@/data/locales/types";
 import type { IncomingInvite, OutgoingInvite } from "@/lib/api/types";
 import { respondToInviteAction } from "@/lib/notifications/actions";
 import { removeMemberAction } from "@/lib/team/actions";
-import { formatDate } from "@/utils/helpers/formatDate";
+import { useMoment } from "@/utils/helpers/useMoment";
 import { safeHttpsUrl } from "@/utils/helpers/safeHttpUrl";
 import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 const fill = (template: string, values: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
-
-/** Fixed locale and UTC, so the text does not depend on the machine's locale or time zone. */
-const DATE_OPTIONS = {
-  en: { locale: "en-US", timeZone: "UTC" },
-  ru: { locale: "ru-RU", timeZone: "UTC" },
-  am: { locale: "hy-AM", timeZone: "UTC" },
-} as const;
 
 /**
  * "Role · date". The date is a `<time>` that opts out of the hydration text check: the server's Node
@@ -44,12 +37,12 @@ const MetaLine: FC<{ role: string | null | undefined; invitedAt: string }> = ({
   role,
   invitedAt,
 }) => {
-  const { language } = useLanguage();
+  const moment = useMoment();
   return (
     <>
       {role ? `${role} · ` : ""}
       <time dateTime={invitedAt} suppressHydrationWarning>
-        {formatDate(invitedAt, DATE_OPTIONS[language])}
+        {moment(invitedAt)}
       </time>
     </>
   );

@@ -6,7 +6,7 @@ import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
 import GitHub from "@mui/icons-material/GitHub";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import RemoveCircleOutline from "@mui/icons-material/RemoveCircleOutline";
-import { formatDay } from "@/utils/helpers/formatDay";
+import { useMoment } from "@/utils/helpers/useMoment";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 
 export interface IntegrationCardProps {
@@ -44,7 +44,8 @@ const IntegrationCard: FC<IntegrationCardProps> = ({
   children,
   notice,
 }) => {
-  const { t, language } = useLanguage();
+  const { t } = useLanguage();
+  const moment = useMoment();
   const titleId = `integration-${id}`;
 
   return (
@@ -105,7 +106,7 @@ const IntegrationCard: FC<IntegrationCardProps> = ({
             suppressHydrationWarning
             sx={{ display: "block", mt: 1.5 }}
           >
-            {syncedAt ? `${syncLabel} ${formatDay(syncedAt, language)}` : neverText}
+            {syncedAt ? `${syncLabel} ${moment(syncedAt)}` : neverText}
           </Typography>
         )}
       </CardContent>

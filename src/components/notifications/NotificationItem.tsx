@@ -12,7 +12,7 @@ import { useLanguage } from "@/components/i18n/LanguageContext";
 import type { Dictionary } from "@/data/locales/types";
 import { safeAppPath } from "@/lib/notifications/safeLink";
 import type { Notification } from "@/lib/api/types";
-import { formatDate } from "@/utils/helpers/formatDate";
+import { useMoment } from "@/utils/helpers/useMoment";
 import { useNotifications } from "./NotificationsProvider";
 
 const fill = (template: string, values: Record<string, string>) =>
@@ -56,6 +56,7 @@ export const NotificationItem: FC<{ item: Notification; onNavigate: () => void }
   onNavigate,
 }) => {
   const { t } = useLanguage();
+  const moment = useMoment();
   const n = t.notifications;
   const { markRead, failedIds, respondingIds, respond } = useNotifications();
   const text = notificationText(item, t);
@@ -82,7 +83,7 @@ export const NotificationItem: FC<{ item: Notification; onNavigate: () => void }
         </Typography>
       )}
       <Typography variant="caption" color="text.secondary">
-        {formatDate(item.createdAt, { withTime: true })}
+        {moment(item.createdAt, true)}
       </Typography>
     </>
   );

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { formatDay, formatMonth } from "./formatDay";
+import { formatDay, formatMonth, formatMonthRange } from "./formatDay";
 
 describe("formatDay", () => {
   it("prints the same day in the UI language, whatever the machine's time zone", () => {
@@ -47,5 +47,12 @@ describe("time zone", () => {
 
   it("formatMonth prints the UTC month", () => {
     expect(formatMonth("2025-12-31T23:30:00Z", "en")).toBe("Dec 2025");
+  });
+});
+
+describe("formatMonthRange", () => {
+  it("writes YYYY-MM as month names, open end as the given word", () => {
+    expect(formatMonthRange("2025-02", null, "en", "Present")).toBe("Feb 2025 – Present");
+    expect(formatMonthRange("2024-09", "2025-01", "en", "Present")).toBe("Sep 2024 – Jan 2025");
   });
 });
