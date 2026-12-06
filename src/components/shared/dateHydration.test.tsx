@@ -109,7 +109,7 @@ describe("dates and hydration", () => {
     document.body.append(container);
     // A browser without Armenian data prints the English month.
     vi.spyOn(Intl, "DateTimeFormat").mockImplementation(function () {
-      return { format: () => "Oct 9, 2026" };
+      return { format: () => "Oct 9, 2026", resolvedOptions: () => ({ timeZone: "UTC" }) };
     } as never);
     vi.spyOn(Date.prototype, "toLocaleString").mockReturnValue("Jun 2025");
     const problems: unknown[] = [];

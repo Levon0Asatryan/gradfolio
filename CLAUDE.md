@@ -201,7 +201,7 @@ src/
   data/         Mock data (*.mock.ts) until each feature is wired to the API; locales/.
   lib/          auth0.ts (the Auth0Client); auth/routePolicy.ts (which pages need a login);
                 api/client.ts (gradfolio-api, server only); api/types.ts, schema.d.ts (generated).
-  utils/        constants/, helpers/ (formatDate, validation), types/.
+  utils/        constants/, helpers/ (formatMoment/useMoment, formatDay, validation), types/.
   testing/      Test-only setup and helpers; never imported by shipped code.
   proxy.ts      Auth0 session handling and the login requirement (Next 16's `proxy`).
 scripts/        Review and push-gate scripts (shared with gradfolio-api).
@@ -237,7 +237,7 @@ extension declared by module augmentation.
   placeholders a translation invents or drops).
 - **Every new user-facing string goes into `en`, `ru` and `am` in the same commit.**
 - The language is stored in `localStorage` (`language`); the default is English.
-- `formatDate` formats in the browser's locale, not the UI language (M3 follow-up).
+- **Dates (UI-18).** A moment in time (an invitation, a notification, an activity, a sync) is shown in the viewer's time zone and the UI language, on every page, through `useMoment` (`src/utils/helpers/useMoment.ts`). The server does not know the zone: the server render and the hydration render use UTC and the browser re-renders once with its own zone (`useSyncExternalStore`), so there is no hydration mismatch. A calendar date with no time of day (project start/end, education and experience months) is not a moment and stays UTC through `formatDay` / `formatMonth`.
 
 ### Sidebar and navigation
 

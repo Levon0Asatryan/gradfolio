@@ -3,8 +3,8 @@ import type { Language } from "@/data/locales/types";
 
 /**
  * A calendar day ("Dec 6, 2025") in the UI language, in UTC. Server and browser
- * must print the same text or React reports a hydration mismatch: `formatDate`
- * uses the machine's locale and time zone, which differ between them.
+ * must print the same text or React reports a hydration mismatch: a moment in time
+ * (`formatMoment`) uses the viewer's zone instead; this one is for calendar dates.
  */
 export const formatDay = (iso: string, language: Language): string => {
   const d = new Date(iso);
