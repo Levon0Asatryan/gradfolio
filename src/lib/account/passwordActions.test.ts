@@ -39,6 +39,15 @@ describe("requestPasswordChangeAction", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it.each([[undefined], [""], [42]])(
+    "answers FAILED without calling Auth0 when the session email is %s",
+    async (email) => {
+      session.getSession.mockResolvedValue({ user: { sub: "auth0|1", email } });
+      expect(await (await load())()).toEqual({ ok: false, code: "FAILED" });
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
   it("limits a second request in the same minute and does not call Auth0 for it", async () => {
     const action = await load();
     await action();
