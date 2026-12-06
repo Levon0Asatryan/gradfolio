@@ -839,6 +839,7 @@ export const am: Dictionary = {
     noProjects: "Համապատասխան նախագծեր չկան։",
     tryAdjusting: "Ստուգեք ուղղագրությունը կամ փորձեք ավելի կարճ բառ կամ հմտության անուն։",
     showingResults: "Արդյունքներ՝ {count}",
+    showingOnPage: "Այս էջում՝ {count}",
     nextPage: "Հաջորդ էջ",
     firstPage: "Առաջին էջ",
     backToResults: "Բոլոր արդյունքներին",

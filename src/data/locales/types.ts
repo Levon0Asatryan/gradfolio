@@ -736,6 +736,8 @@ export interface Dictionary {
     noProjects: string;
     tryAdjusting: string;
     showingResults: string;
+    /** A paged list: the count covers this page only (GF-QA-003). */
+    showingOnPage: string;
     nextPage: string;
     firstPage: string;
     backToResults: string;

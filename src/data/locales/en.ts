@@ -836,6 +836,7 @@ export const en: Dictionary = {
     noProjects: "No projects match.",
     tryAdjusting: "Check the spelling, or try a shorter word or a skill name.",
     showingResults: "Results: {count}",
+    showingOnPage: "{count} on this page",
     nextPage: "Next page",
     firstPage: "First page",
     backToResults: "Back to all results",

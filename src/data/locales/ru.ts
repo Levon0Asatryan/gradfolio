@@ -838,6 +838,7 @@ export const ru: Dictionary = {
     noProjects: "Подходящих проектов нет.",
     tryAdjusting: "Проверьте написание или попробуйте более короткое слово или название навыка.",
     showingResults: "Результатов: {count}",
+    showingOnPage: "На этой странице: {count}",
     nextPage: "Следующая страница",
     firstPage: "Первая страница",
     backToResults: "Ко всем результатам",

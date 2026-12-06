@@ -91,6 +91,18 @@ describe("ResultsView", () => {
     expect(document.querySelector("b")).toBeNull();
   });
 
+  it("a paged list says the count is this page's, not the total (GF-QA-003)", () => {
+    renderInApp(
+      <ResultsView
+        query="iot"
+        people={{ items: [person()] }}
+        pager={{ nextHref: "/search?q=iot&type=people&cursor=abc" }}
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("1 on this page");
+    expect(screen.getByRole("status")).not.toHaveTextContent("Results: 1");
+  });
+
   it("pages with links: Next page and First page keep the filters in the URL", () => {
     renderInApp(
       <ResultsView
