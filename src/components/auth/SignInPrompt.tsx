@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Stack, Typography } from "@mui/material";
+import { Button, Link as MuiLink, Stack, Typography } from "@mui/material";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 
@@ -25,6 +25,15 @@ export function SignInPrompt({ returnTo }: { returnTo: string }) {
             {t.common.continueBrowsing}
           </Button>
         </Stack>
+        <Typography variant="body2" color="text.secondary">
+          <MuiLink component={Link} href="/privacy" underline="always">
+            {t.legal.privacyLink}
+          </MuiLink>
+          {" · "}
+          <MuiLink component={Link} href="/terms" underline="always">
+            {t.legal.termsLink}
+          </MuiLink>
+        </Typography>
       </Stack>
     </PageContainer>
   );

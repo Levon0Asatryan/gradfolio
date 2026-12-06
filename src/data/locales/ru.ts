@@ -1,6 +1,8 @@
 import { Dictionary } from "./types";
+import { legalRu } from "./legal/ru";
 
 export const ru: Dictionary = {
+  legal: legalRu,
   emailPreferences: {
     title: "Письма с приглашениями",
     help: "Выберите, получать ли приглашения в команду по электронной почте. Они также доступны на странице команд.",

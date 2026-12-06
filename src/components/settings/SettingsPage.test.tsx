@@ -23,6 +23,15 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("SettingsPage", () => {
+  it("links the privacy policy and the terms", () => {
+    show();
+    expect(screen.getByRole("link", { name: "Privacy policy" })).toHaveAttribute(
+      "href",
+      "/privacy",
+    );
+    expect(screen.getByRole("link", { name: "Terms of use" })).toHaveAttribute("href", "/terms");
+  });
+
   it("changes only email language and clears an earlier load error after a successful save", async () => {
     const fetcher = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ preferredLanguage: "ru", teamInvitesEnabled: true }), {

@@ -68,6 +68,8 @@ describe("AppNavigation (tracker 2.13)", () => {
       "/browse/people",
       "/settings",
       "/auth/login",
+      "/privacy",
+      "/terms",
     ]);
     expect(hrefs()).not.toContain("/auth/logout");
     expect(screen.queryByTestId("nav-user")).toBeNull();
@@ -243,5 +245,20 @@ describe("AppNavigation: notifications", () => {
   it("has no bell for a visitor", () => {
     show(null);
     expect(screen.queryByTestId("bell-button")).toBeNull();
+  });
+});
+
+describe("legal links", () => {
+  it("ends the sidebar with the privacy policy and the terms, for a visitor and a member", () => {
+    for (const user of [null, { name: "Ani" }]) {
+      const { unmount } = show(user);
+      const nav = screen.getByRole("navigation", { name: "Main menu" });
+      expect(within(nav).getByRole("link", { name: "Privacy" })).toHaveAttribute(
+        "href",
+        "/privacy",
+      );
+      expect(within(nav).getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/terms");
+      unmount();
+    }
   });
 });

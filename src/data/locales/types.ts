@@ -7,7 +7,26 @@ import type { LinkedinErrorCode } from "@/lib/linkedin/errors";
 
 export type Language = "en" | "ru" | "am";
 
+/** One legal page: a dated intro and headed sections of paragraphs and an optional bullet list. */
+export interface LegalDocument {
+  updated: string;
+  intro: string;
+  sections: { heading: string; paragraphs: string[]; items?: string[] }[];
+}
+
 export interface Dictionary {
+  legal: {
+    privacyTitle: string;
+    termsTitle: string;
+    footerLabel: string;
+    navPrivacy: string;
+    navTerms: string;
+    privacyLink: string;
+    termsLink: string;
+    legalLinksHelp: string;
+    privacy: LegalDocument;
+    terms: LegalDocument;
+  };
   emailPreferences: {
     title: string;
     help: string;

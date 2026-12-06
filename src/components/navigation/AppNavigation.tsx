@@ -17,6 +17,7 @@ import KeyboardDoubleArrowRight from "@mui/icons-material/KeyboardDoubleArrowRig
 import { useLanguage } from "@/components/i18n/LanguageContext";
 import { safeHttpUrl } from "@/utils/helpers/safeHttpUrl";
 import { NotificationsPopoverButton } from "@/components/notifications/NotificationsBell";
+import { LegalLinks } from "@/components/legal/LegalLinks";
 import { NavCount } from "./NavCount";
 import { NavLink } from "./NavLink";
 import { activeHref, isActive, navItems } from "./navItems";
@@ -245,6 +246,7 @@ export const AppNavigation: FC<{ user?: NavUser | null; initialMode?: NavMode }>
           <span className="nav-label">{t.common.logout}</span>
         </NavLink>
       )}
+      <LegalLinks align={pick("center", "flex-start")} />
     </Box>
   );
 };

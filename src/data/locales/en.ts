@@ -1,6 +1,8 @@
 import { Dictionary } from "./types";
+import { legalEn } from "./legal/en";
 
 export const en: Dictionary = {
+  legal: legalEn,
   emailPreferences: {
     title: "Invitation emails",
     help: "Choose whether to receive team invitations by email. Invitations also appear on your Teams page.",

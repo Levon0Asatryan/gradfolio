@@ -29,6 +29,8 @@ describe("isProtectedPath", () => {
     "/tags/ml",
     "/tags/C%23",
     "/settings",
+    "/privacy",
+    "/terms",
     "/auth/login",
     "/auth/callback",
     "/integrationsx",
