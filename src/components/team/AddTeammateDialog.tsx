@@ -22,6 +22,7 @@ import { addExternalAction, inviteAction } from "@/lib/team/actions";
 import { parseLookupQuery } from "@/lib/team/form";
 import { safeHttpsUrl } from "@/utils/helpers/safeHttpUrl";
 import { teamErrorText } from "./teamErrors";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 const DEBOUNCE_MS = 300;
 const SEARCH_ID = "add-teammate-search";
@@ -240,7 +241,7 @@ export const AddTeammateDialog: FC<{
                 return (
                   <Box component="li" key={key} {...rest} sx={{ gap: 1.5, minHeight: 56 }}>
                     <Avatar
-                      src={safeHttpsUrl(option.avatarUrl) ?? undefined}
+                      src={avatarSrc(safeHttpsUrl(option.avatarUrl))}
                       alt=""
                       sx={{ width: 36, height: 36 }}
                     >

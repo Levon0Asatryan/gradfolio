@@ -112,6 +112,14 @@ describe("ProfileView", () => {
     expect(header.getByRole("button", { name: "Edit Profile" })).toBeInTheDocument();
   });
 
+  it("shows the initials of the current name, not Auth0's generated picture (D-2)", () => {
+    const generated =
+      "https://s.gravatar.com/avatar/0cc175b9?s=480&r=pg&d=https%3A%2F%2Fcdn.auth0.com%2Favatars%2Fle.png";
+    const { container } = show({ name: "Ani Petrosyan", avatarUrl: generated });
+    expect(within(container).queryByRole("img")).not.toBeInTheDocument();
+    expect(within(container).getByText("A")).toBeInTheDocument();
+  });
+
   it("drops a non-http avatar URL instead of rendering it", () => {
     const { container } = show({ avatarUrl: "javascript:alert(1)" });
     expect(within(container).queryByRole("img")).not.toBeInTheDocument();

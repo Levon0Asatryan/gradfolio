@@ -14,6 +14,7 @@ import TruncatedText from "@/components/shared/TruncatedText";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 import { safeHttpsUrl } from "@/utils/helpers/safeHttpUrl";
 import type { PersonSummary } from "@/lib/api/types";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 const MAX_SKILLS = 3;
 
@@ -44,7 +45,7 @@ const PersonCard: FC<{ person: PersonSummary; highlightQuery?: string }> = ({
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
           <Avatar
             aria-hidden
-            src={safeHttpsUrl(avatarUrl)}
+            src={avatarSrc(safeHttpsUrl(avatarUrl))}
             alt=""
             sx={{ width: 64, height: 64, flex: "none" }}
           >

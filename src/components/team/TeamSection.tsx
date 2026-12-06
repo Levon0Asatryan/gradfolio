@@ -30,6 +30,7 @@ import { inviteAction, leaveAction, removeMemberAction } from "@/lib/team/action
 import { safeHttpsUrl } from "@/utils/helpers/safeHttpUrl";
 import { AddTeammateDialog } from "./AddTeammateDialog";
 import { teamErrorText } from "./teamErrors";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 type Row = {
   id: string;
@@ -256,7 +257,7 @@ export const TeamSection: FC<TeamSectionProps> = ({
                 >
                   <ListItemAvatar>
                     <Avatar
-                      src={safeHttpsUrl(row.avatarUrl) ?? undefined}
+                      src={avatarSrc(safeHttpsUrl(row.avatarUrl))}
                       alt=""
                       sx={{ width: 36, height: 36 }}
                     >

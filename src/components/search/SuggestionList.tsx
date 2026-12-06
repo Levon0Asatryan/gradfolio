@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import Avatar from "@mui/material/Avatar";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 import { safeHttpsUrl } from "@/utils/helpers/safeHttpUrl";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 export interface SuggestionOption {
   key: string;
@@ -130,7 +131,7 @@ export const SuggestionList: FC<{
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, minWidth: 0 }}>
                   {option.group === "people" && (
                     <Avatar
-                      src={safeHttpsUrl(option.avatarUrl)}
+                      src={avatarSrc(safeHttpsUrl(option.avatarUrl))}
                       alt=""
                       sx={{ width: 28, height: 28, flex: "none", fontSize: 14 }}
                     >

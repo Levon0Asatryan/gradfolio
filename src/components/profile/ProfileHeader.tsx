@@ -7,6 +7,7 @@ import VerifiedBadge from "./shared/Badge";
 import { useLanguage } from "@/components/i18n/LanguageContext";
 import type { ProfileLinks } from "@/lib/api/types";
 import { safeHttpUrl } from "@/utils/helpers/safeHttpUrl";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 export interface ProfileHeaderProps {
   name: string;
@@ -59,7 +60,7 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({
         alignItems={{ xs: "flex-start", sm: "center" }}
       >
         <Avatar
-          src={safeHttpUrl(avatarUrl)}
+          src={avatarSrc(safeHttpUrl(avatarUrl))}
           alt={name}
           slotProps={{ img: { referrerPolicy: "no-referrer" } }}
           sx={{ width: 96, height: 96, flexShrink: 0 }}
