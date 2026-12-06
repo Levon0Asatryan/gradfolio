@@ -98,7 +98,11 @@ const list = { listStyle: "none", m: 0, p: 0 } as const;
 export const TeamsView: FC<TeamsViewProps> = ({ teams, viewerUserId, more, firstHref }) => {
   const { t } = useLanguage();
   const text = t.teamsPage;
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; severity: "success" | "info" } | null>(
+    null,
+  );
+  const showToast = (message: string, severity: "success" | "info" = "success") =>
+    setToast({ message, severity });
 
   return (
     <PageContainer maxWidth={1000}>
@@ -122,7 +126,7 @@ export const TeamsView: FC<TeamsViewProps> = ({ teams, viewerUserId, more, first
           ) : (
             <Box component="ul" sx={list}>
               {teams.incoming.items.map((invite) => (
-                <IncomingRow key={invite.id} invite={invite} onDone={setToast} />
+                <IncomingRow key={invite.id} invite={invite} onDone={showToast} />
               ))}
             </Box>
           )}
@@ -134,7 +138,7 @@ export const TeamsView: FC<TeamsViewProps> = ({ teams, viewerUserId, more, first
           ) : (
             <Box component="ul" sx={list}>
               {teams.outgoing.items.map((invite) => (
-                <OutgoingRow key={invite.id} invite={invite} onDone={setToast} />
+                <OutgoingRow key={invite.id} invite={invite} onDone={showToast} />
               ))}
             </Box>
           )}
@@ -224,8 +228,12 @@ export const TeamsView: FC<TeamsViewProps> = ({ teams, viewerUserId, more, first
         onClose={() => setToast(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       >
-        <Alert severity="success" onClose={() => setToast(null)} closeText={t.team.close}>
-          {toast}
+        <Alert
+          severity={toast?.severity ?? "success"}
+          onClose={() => setToast(null)}
+          closeText={t.team.close}
+        >
+          {toast?.message}
         </Alert>
       </Snackbar>
     </PageContainer>

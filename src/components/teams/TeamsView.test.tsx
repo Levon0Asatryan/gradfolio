@@ -169,9 +169,24 @@ describe("outgoing invitations", () => {
     );
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel invitation" }));
     await waitFor(() =>
-      expect(team.remove).toHaveBeenCalledWith(P1, "0b6f2c1e-1111-4222-8333-4444555566b1"),
+      expect(team.remove).toHaveBeenCalledWith(P1, "0b6f2c1e-1111-4222-8333-4444555566b1", true),
     );
     expect(await screen.findByText("Invitation cancelled")).toBeVisible();
+    expect(nav.refresh).toHaveBeenCalled();
+  });
+
+  it("keeps an invitee who accepted meanwhile: says so as info, closes and refreshes (GF-QA-012)", async () => {
+    team.remove.mockResolvedValue({ ok: false, code: "INVITE_NOT_PENDING" });
+    show(teams({ outgoing }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel the invitation to Ben" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel invitation" }));
+    const notice = await screen.findByText(
+      "Ben has already accepted the invitation, so they stay on the team.",
+    );
+    expect(notice.closest(".MuiAlert-root")).toHaveClass("MuiAlert-standardInfo");
+    expect(screen.queryByText("Invitation cancelled")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(nav.refresh).toHaveBeenCalled();
   });
 
