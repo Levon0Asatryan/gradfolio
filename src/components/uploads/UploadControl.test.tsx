@@ -134,6 +134,24 @@ describe("UploadControl", () => {
     expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   });
 
+  it("Cancel while the signature is pending releases the form at once (GF-QA-014)", async () => {
+    let signed: (v: SignResult) => void = () => {};
+    const sign = vi.fn(() => new Promise<SignResult>((resolve) => (signed = resolve)));
+    const onBusyChange = vi.fn();
+    renderInApp(
+      <UploadControl kind="image" sign={sign} onUploaded={vi.fn()} onBusyChange={onBusyChange} />,
+    );
+    choose(png());
+    await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(true));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel upload" }));
+    // Released before the signature answers: no progress, the form may save.
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect(onBusyChange).toHaveBeenLastCalledWith(false);
+    await act(async () => signed(SIGNED));
+    expect(put.putFile).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Upload an image" })).toBeEnabled();
+  });
+
   it("refuses a file over 5 MB with the limit in the message", async () => {
     const { sign } = show();
     choose(new File([new Uint8Array(5 * 1024 * 1024 + 1)], "big.png", { type: "image/png" }));
