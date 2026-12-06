@@ -45,12 +45,15 @@ export function ResumeDownload({ profile }: { profile: Profile }) {
     (p) => p.role === "owner" || (p.isPublic && !p.isDraft),
   );
   // The projects that will be printed, in the order the user arranged them.
-  const [projectIds, setProjectIds] = useState<string[]>(
+  const [pickedIds, setProjectIds] = useState<string[]>(
     candidates
       .filter((p) => p.isPublic && !p.isDraft)
       .slice(0, RESUME_MAX_PROJECTS)
       .map((p) => p.id),
   );
+  // Only what the profile still lists: a pick that a refresh removed is neither shown, counted
+  // nor sent (GF-QA-006: the API answered 404 for an id the dialog no longer showed).
+  const projectIds = pickedIds.filter((id) => candidates.some((p) => p.id === id));
   const [includePrivate, setIncludePrivate] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(!phone);
   const hasPrivate = candidates.some((p) => !p.isPublic || p.isDraft);
