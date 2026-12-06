@@ -496,7 +496,7 @@ export interface paths {
         post?: never;
         /**
          * Removes a membership of the project
-         * @description Owner only. Any status, linked or external. Removing a pending invitation makes the invitee’s notification read `invite.status: gone`.
+         * @description Owner only. Any status, linked or external. Removing a pending invitation makes the invitee’s notification read `invite.status: gone`. `status=pending` cancels an invitation only while it is unanswered: one accepted meanwhile stays (409).
          */
         delete: operations["removeTeamMember"];
         options?: never;
@@ -4452,7 +4452,9 @@ export interface operations {
     };
     removeTeamMember: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: "pending";
+            };
             header?: never;
             path: {
                 id: string;
@@ -4469,6 +4471,15 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description VALIDATION_FAILED: the body does not fit the schema (see `details`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description UNAUTHENTICATED: no access token, or one that is invalid or expired */
             401: {
                 headers: {
@@ -4480,6 +4491,15 @@ export interface operations {
             };
             /** @description NOT_FOUND: no such project of the caller’s, or no such member of it */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description INVITE_NOT_PENDING: `status=pending` and the invitation was answered */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
