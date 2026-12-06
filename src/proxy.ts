@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth0 } from "@/lib/auth0";
-import { VERIFY_EMAIL_PATH, needsEmailVerification } from "@/lib/auth/emailVerification";
+import {
+  RESEND_VERIFICATION_API_PATH,
+  VERIFY_EMAIL_PATH,
+  needsEmailVerification,
+} from "@/lib/auth/emailVerification";
 import { needsSignIn } from "@/lib/auth/refreshFailure";
 import { isProtectedPath } from "@/lib/auth/routePolicy";
 
@@ -31,6 +35,8 @@ const STATIC_FILE = /\.(?:png|jpe?g|gif|webp|svg|ico|webmanifest)$/i;
 function holdUnconfirmed(request: NextRequest): NextResponse | undefined {
   const { pathname } = request.nextUrl;
   if (pathname === VERIFY_EMAIL_PATH || STATIC_FILE.test(pathname)) return undefined;
+  // The one API route that exists for this state: asking for the confirmation email again.
+  if (pathname === RESEND_VERIFICATION_API_PATH && request.method === "POST") return undefined;
   if (pathname.startsWith("/api/")) {
     return NextResponse.json({ code: "EMAIL_NOT_VERIFIED" }, { status: 403 });
   }

@@ -12,3 +12,6 @@ export function needsEmailVerification(user: { sub?: unknown; email_verified?: u
 
 /** Where an unconfirmed sign-up is sent; the one page it may open. */
 export const VERIFY_EMAIL_PATH = "/verify-email";
+
+/** The one same-origin API route an unconfirmed sign-up may call: "Resend email" on that page. */
+export const RESEND_VERIFICATION_API_PATH = "/api/me/verification-email";
