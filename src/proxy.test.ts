@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { NextRequest, NextResponse } from "next/server";
-import { AccessTokenError, AccessTokenErrorCode } from "@auth0/nextjs-auth0/errors";
+import { AccessTokenError, AccessTokenErrorCode, OAuth2Error } from "@auth0/nextjs-auth0/errors";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sdk = vi.hoisted(() => ({
@@ -37,7 +37,7 @@ describe("proxy", () => {
   it("serves a public page without a session", async () => {
     const res = await proxy(request("/profile/u_001"));
     expect(res.headers.get("x-from-sdk")).toBe("1");
-    expect(sdk.getSession).not.toHaveBeenCalled();
+    expect(res.headers.get("location")).toBeNull();
   });
 
   it("sends a signed-out visitor to a local prompt with the original destination", async () => {
@@ -109,16 +109,31 @@ describe("proxy renews an expired access token", () => {
     expect(sdk.getAccessToken).not.toHaveBeenCalled();
   });
 
+  // As the SDK builds them (shapes run against the real SDK in refreshFailure.test.ts).
+  const refreshFailed = (code: string) =>
+    new AccessTokenError(
+      AccessTokenErrorCode.FAILED_TO_REFRESH_TOKEN,
+      "refresh failed",
+      new OAuth2Error({ code, message: "" }),
+    );
+
   it("a protected page whose token cannot be renewed is sent to the prompt, not served", async () => {
     sdk.getSession.mockResolvedValue({ user: { sub: "google-oauth2|1" } });
-    sdk.getAccessToken.mockRejectedValue(
-      new AccessTokenError(AccessTokenErrorCode.FAILED_TO_REFRESH_TOKEN, "revoked"),
-    );
+    sdk.getAccessToken.mockRejectedValue(refreshFailed("invalid_grant"));
     const res = await proxy(request("/projects?sort=oldest"));
     expect(res.status).toBe(307);
     const location = new URL(res.headers.get("location") ?? "");
     expect(location.pathname).toBe("/sign-in");
     expect(location.searchParams.get("returnTo")).toBe("/projects?sort=oldest");
+  });
+
+  it("Auth0 down for a moment is 'try again', not the sign-in prompt (GF-QA-004)", async () => {
+    sdk.getSession.mockResolvedValue({ user: { sub: "google-oauth2|1" } });
+    sdk.getAccessToken.mockRejectedValue(refreshFailed("unknown_error"));
+    const res = await proxy(request("/projects"));
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("30");
+    expect(await res.text()).toContain("temporarily unavailable");
   });
 
   it("an unexpected renewal failure on a protected page fails closed (503)", async () => {
@@ -134,6 +149,45 @@ describe("proxy renews an expired access token", () => {
     );
     const res = await proxy(request("/search"));
     expect(res.status).toBe(200);
+    expect(res.headers.get("x-from-sdk")).toBe("1");
+  });
+});
+
+describe("proxy, unconfirmed email (GF-QA-016)", () => {
+  const unconfirmed = { user: { sub: "auth0|1", email_verified: false } };
+
+  it("sends an unconfirmed email/password sign-up to /verify-email from any page", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    for (const path of ["/", "/projects/new", "/search?q=iot", "/account"]) {
+      const res = await proxy(request(path));
+      expect(res.status).toBe(307);
+      expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/verify-email");
+    }
+    expect(sdk.getAccessToken).not.toHaveBeenCalled();
+  });
+
+  it("refuses its same-origin API routes with a code, never the data", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    const res = await proxy(request("/api/notifications/unread-count"));
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ code: "EMAIL_NOT_VERIFIED" });
+  });
+
+  it("serves /verify-email itself, and static files", async () => {
+    sdk.getSession.mockResolvedValue(unconfirmed);
+    expect((await proxy(request("/verify-email"))).headers.get("x-from-sdk")).toBe("1");
+    expect((await proxy(request("/brand/logo.svg"))).headers.get("x-from-sdk")).toBe("1");
+  });
+
+  it("lets a social login through even when the provider says unverified", async () => {
+    sdk.getSession.mockResolvedValue({ user: { sub: "github|2", email_verified: false } });
+    const res = await proxy(request("/projects"));
+    expect(res.headers.get("x-from-sdk")).toBe("1");
+  });
+
+  it("lets a confirmed address through", async () => {
+    sdk.getSession.mockResolvedValue({ user: { sub: "auth0|1", email_verified: true } });
+    const res = await proxy(request("/projects"));
     expect(res.headers.get("x-from-sdk")).toBe("1");
   });
 });
@@ -185,6 +239,6 @@ describe("logout landing", () => {
   it("keeps the sign-in prompt public instead of looping back to itself", async () => {
     const res = await proxy(request("/sign-in?returnTo=/account"));
     expect(res.status).toBe(200);
-    expect(sdk.getSession).not.toHaveBeenCalled();
+    expect(res.headers.get("location")).toBeNull();
   });
 });

@@ -156,7 +156,7 @@ describe("for the owner", () => {
     expect(actions.remove).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
     await waitFor(() =>
-      expect(actions.remove).toHaveBeenCalledWith(P, "0b6f2c1e-1111-4222-8333-4444555566a1"),
+      expect(actions.remove).toHaveBeenCalledWith(P, "0b6f2c1e-1111-4222-8333-4444555566a1", false),
     );
     expect(await screen.findByText("Ani removed")).toBeVisible();
     expect(nav.refresh).toHaveBeenCalled();
@@ -173,9 +173,28 @@ describe("for the owner", () => {
     ).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Cancel invitation" }));
     expect(await screen.findByText("Invitation cancelled")).toBeVisible();
+    expect(actions.remove).toHaveBeenCalledWith(P, expect.any(String), true);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Remove Ext" }));
     expect(await screen.findByRole("dialog", { name: "Remove Ext?" })).toBeVisible();
+  });
+
+  it("says so, and reloads the team, when the invitee accepted before the cancel (GF-QA-012)", async () => {
+    actions.remove.mockResolvedValue({ ok: false, code: "INVITE_NOT_PENDING" });
+    owner([member({ status: "pending", userId: "u-2", name: "Ben" })]);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel the invitation to Ben" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cancel invitation" }));
+    const notice = await screen.findByText(
+      "Ben has already accepted the invitation, so they stay on the team.",
+    );
+    expect(notice).toBeVisible();
+    // Nothing was cancelled: an information notice, not the success checkmark.
+    const alert = notice.closest('[role="alert"]') as HTMLElement;
+    expect(within(alert).queryByTestId("SuccessOutlinedIcon")).toBeNull();
+    expect(within(alert).getByTestId("InfoOutlinedIcon")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.queryByText("Invitation cancelled")).toBeNull();
+    expect(nav.refresh).toHaveBeenCalled();
   });
 
   it("Cancel in the confirmation removes nothing", async () => {

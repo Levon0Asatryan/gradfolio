@@ -736,6 +736,8 @@ export interface Dictionary {
     noProjects: string;
     tryAdjusting: string;
     showingResults: string;
+    /** A paged list: the count covers this page only (GF-QA-003). */
+    showingOnPage: string;
     nextPage: string;
     firstPage: string;
     backToResults: string;
@@ -1111,6 +1113,7 @@ export interface Dictionary {
     errTeamFull: string;
     errDraft: string;
     errNotFound: string;
+    errInviteAccepted: string;
     errRateLimited: string;
     errValidation: string;
     errSignIn: string;
@@ -1150,5 +1153,14 @@ export interface Dictionary {
     joined: string;
     declinedToast: string;
     gone: string;
+  };
+  /** The screen for an email/password sign-up whose address is not confirmed yet (GF-QA-016). */
+  verifyEmail: {
+    title: string;
+    body: string;
+    bodyNoAddress: string;
+    steps: string;
+    continue: string;
+    signOut: string;
   };
 }

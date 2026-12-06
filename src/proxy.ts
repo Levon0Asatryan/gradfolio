@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { AccessTokenError } from "@auth0/nextjs-auth0/errors";
 import { auth0 } from "@/lib/auth0";
+import { VERIFY_EMAIL_PATH, needsEmailVerification } from "@/lib/auth/emailVerification";
+import { needsSignIn } from "@/lib/auth/refreshFailure";
 import { isProtectedPath } from "@/lib/auth/routePolicy";
 
 /**
@@ -19,6 +20,23 @@ const UNAVAILABLE_MESSAGE = [
   "Մուտքը ժամանակավորապես անհասանելի է։ Խնդրում ենք կրկին փորձել։",
 ].join("\n");
 
+/** Images, icons and the manifest from `public/`: the verify-email page draws them too. */
+const STATIC_FILE = /\.(?:png|jpe?g|gif|webp|svg|ico|webmanifest)$/i;
+
+/**
+ * An email/password sign-up that has not confirmed its address opens nothing but
+ * `/verify-email` (GF-QA-016): pages go there, the same-origin API routes answer 403. Nothing
+ * is read with its token meanwhile, so no account is created for an address nobody confirmed.
+ */
+function holdUnconfirmed(request: NextRequest): NextResponse | undefined {
+  const { pathname } = request.nextUrl;
+  if (pathname === VERIFY_EMAIL_PATH || STATIC_FILE.test(pathname)) return undefined;
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ code: "EMAIL_NOT_VERIFIED" }, { status: 403 });
+  }
+  return NextResponse.redirect(new URL(VERIFY_EMAIL_PATH, request.nextUrl.origin));
+}
+
 // Navigation hint only: it never authorizes access or replaces the SDK session.
 const LOGOUT_LANDING_COOKIE = "gradfolio_logout_landing";
 
@@ -33,8 +51,10 @@ const LOGOUT_LANDING_COOKIE = "gradfolio_logout_landing";
  *
  * A session whose token cannot be renewed (revoked or lost refresh token) is no longer a
  * session. On a protected page that is a redirect to login, never a normal render
- * (`"reauthenticate"`). Any other failure is thrown, so the caller fails closed (503). On a
- * public page nothing is lost by carrying on: the page asks for the token itself.
+ * (`"reauthenticate"`). Any other failure, Auth0 answering 503 included, is thrown, so the
+ * caller fails closed with "temporarily unavailable" (503) and the session survives for the
+ * retry (GF-QA-004). On a public page nothing is lost by carrying on: the page asks for the
+ * token itself.
  */
 async function refreshExpiredToken(
   request: NextRequest,
@@ -46,7 +66,7 @@ async function refreshExpiredToken(
     return "ok";
   } catch (error) {
     if (!protectedPath) return "ok";
-    if (error instanceof AccessTokenError) return "reauthenticate";
+    if (needsSignIn(error)) return "reauthenticate";
     throw error;
   }
 }
@@ -79,6 +99,11 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const protectedPath = isProtectedPath(pathname);
   try {
     const authResponse = await auth0.middleware(request);
+    const session = await auth0.getSession(request);
+    if (session && needsEmailVerification(session.user)) {
+      const held = holdUnconfirmed(request);
+      if (held) return held;
+    }
     if (!protectedPath) {
       await refreshExpiredToken(request, authResponse, false);
       return authResponse;
@@ -89,7 +114,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       login.searchParams.set("returnTo", `${pathname}${search}`);
       return NextResponse.redirect(login);
     };
-    const session = await auth0.getSession(request);
     if (!session && pathname === "/" && request.cookies.get(LOGOUT_LANDING_COOKIE)?.value === "1") {
       const response = NextResponse.redirect(new URL("/search", request.url));
       response.cookies.delete(LOGOUT_LANDING_COOKIE);

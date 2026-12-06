@@ -10,6 +10,7 @@ import type { DiscoveryProject, PersonSummary } from "@/lib/api/types";
 import PersonCard from "./PersonCard";
 import ProjectResultCard from "./ProjectResultCard";
 import { Pager } from "./Pager";
+import { countLabel } from "./countLabel";
 import { ResultGroup } from "./ResultGroup";
 
 const fill = (template: string, values: Record<string, string>) =>
@@ -62,7 +63,7 @@ export const ResultsView: FC<ResultsViewProps> = ({
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 4 }}>
       <Typography variant="subtitle2" color="text.secondary" role="status" aria-live="polite">
-        {fill(s.showingResults, { count: String(total) })}
+        {countLabel(s, total, pager)}
       </Typography>
       {backHref && (
         <Box>

@@ -836,6 +836,7 @@ export const en: Dictionary = {
     noProjects: "No projects match.",
     tryAdjusting: "Check the spelling, or try a shorter word or a skill name.",
     showingResults: "Results: {count}",
+    showingOnPage: "{count} on this page",
     nextPage: "Next page",
     firstPage: "First page",
     backToResults: "Back to all results",
@@ -1230,6 +1231,7 @@ export const en: Dictionary = {
     errTeamFull: "The team is full (20 people).",
     errDraft: "Publish the project before inviting people.",
     errNotFound: "That person or project could not be found.",
+    errInviteAccepted: "{name} has already accepted the invitation, so they stay on the team.",
     errRateLimited: "Too many requests. Try again in a moment.",
     errValidation: "Check the name and role, then try again.",
     errSignIn: "Sign in again to continue.",
@@ -1269,5 +1271,15 @@ export const en: Dictionary = {
     joined: "You joined {project}",
     declinedToast: "You declined the invitation to {project}",
     gone: "This invitation is no longer available.",
+  },
+  verifyEmail: {
+    title: "Confirm your email address",
+    body: "We sent a confirmation link to {email}. Open it to finish signing up.",
+    bodyNoAddress:
+      "We sent a confirmation link to your email address. Open it to finish signing up.",
+    steps:
+      "After you open the link, come back here and continue. Cannot find the email? Check the spam folder.",
+    continue: "I have confirmed it, continue",
+    signOut: "Sign out",
   },
 };

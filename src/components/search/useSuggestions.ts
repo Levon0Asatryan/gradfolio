@@ -15,13 +15,17 @@ export type SuggestState =
 /**
  * Suggestions for `text`, from the same-origin route (the browser never calls the API, Q11).
  * Debounced; a newer query aborts the older request, and an answer for a query that is no
- * longer the current one is dropped, so a slow answer cannot overwrite a newer one.
+ * longer the current one is dropped, so a slow answer cannot overwrite a newer one, and one
+ * already shown is withdrawn the moment the text changes.
  */
+const toQuery = (text: string) =>
+  Array.from(cleanQuery(text)).slice(0, MAX_SUGGEST_LENGTH).join("").trim();
+
 export function useSuggestions(text: string, enabled: boolean): SuggestState {
   const [state, setState] = useState<SuggestState>({ status: "idle" });
 
   useEffect(() => {
-    const query = Array.from(cleanQuery(text)).slice(0, MAX_SUGGEST_LENGTH).join("").trim();
+    const query = toQuery(text);
     if (!enabled || Array.from(query).length < MIN_SUGGEST_LENGTH) {
       setState({ status: "idle" });
       return;
@@ -51,5 +55,8 @@ export function useSuggestions(text: string, enabled: boolean): SuggestState {
     };
   }, [text, enabled]);
 
+  // Options are only ever for the text in the box: an answer for an earlier text is not shown
+  // (nor chosen with the keyboard) while the new one is on its way (GF-QA-010).
+  if (state.status === "ready" && state.query !== toQuery(text)) return { status: "loading" };
   return state;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, KeyboardEvent, useRef, useState } from "react";
+import { FC, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -35,6 +35,8 @@ export interface RichTextEditorProps {
   labelId: string;
   describedBy?: string;
   invalid?: boolean;
+  /** Read-only while the form saves: text typed then would be lost (GF-QA-002). */
+  disabled?: boolean;
 }
 
 const HTTP_URL = /^https?:\/\/\S+$/i;
@@ -52,6 +54,7 @@ const RichTextEditor: FC<RichTextEditorProps> = ({
   labelId,
   describedBy,
   invalid,
+  disabled = false,
 }) => {
   const { t } = useLanguage();
   const text = t.projects.form;
@@ -88,6 +91,15 @@ const RichTextEditor: FC<RichTextEditorProps> = ({
       // The editor keeps an empty paragraph after a block at the end: it is not content.
       onChange(e.isEmpty ? "" : e.getHTML().replace(/(<p><\/p>)+$/, "")),
   });
+
+  // The form locks every field while a save is in flight; a contenteditable is not a form
+  // control, so the surrounding disabled fieldset does not reach it.
+  useEffect(() => {
+    if (!editor) return;
+    editor.setEditable(!disabled, false);
+    if (disabled) editor.view.dom.setAttribute("aria-disabled", "true");
+    else editor.view.dom.removeAttribute("aria-disabled");
+  }, [editor, disabled]);
 
   if (!editor) return null;
 

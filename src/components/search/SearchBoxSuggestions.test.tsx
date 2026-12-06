@@ -138,6 +138,18 @@ describe("search suggestions (combobox)", () => {
     expect(screen.getByRole("option", { name: /^IoT$/ })).toBeInTheDocument();
   });
 
+  it("hides the old query's options as soon as the text changes, so Enter cannot pick one (GF-QA-010)", async () => {
+    renderInApp(<SearchBox initialQuery="" />);
+    const box = await type("io");
+    expect(screen.getByRole("listbox")).toBeVisible();
+    // The answer for "rust" is still pending: the debounce has not even run.
+    fireEvent.change(box, { target: { value: "rust" } });
+    expect(screen.queryByRole("option", { name: /Ioana Petrosyan/ })).toBeNull();
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(router.push).not.toHaveBeenCalledWith("/profile/p1");
+  });
+
   it("a failed or empty suggestion call leaves the box a plain search box", async () => {
     fetchMock.mockImplementation(() => respond({ code: "RATE_LIMITED" }, 429));
     renderInApp(<SearchBox initialQuery="" />);

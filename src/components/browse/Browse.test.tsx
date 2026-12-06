@@ -76,6 +76,27 @@ describe("browse lists", () => {
     expect(screen.getByText("No projects match these filters.")).toBeInTheDocument();
   });
 
+  it("a page with a next page counts only this page, and says so (GF-QA-003)", () => {
+    const person = {
+      id: "0b6f2c1e-1111-4222-8333-444455556666",
+      name: "Ani Petrosyan",
+      headline: "",
+      avatarUrl: null,
+      verified: false,
+      location: null,
+      skills: [],
+      projectCount: 0,
+    };
+    const { unmount } = renderInApp(
+      <BrowsePeopleList items={[person]} pager={{ nextHref: "/browse/people?cursor=x" }} />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("1 on this page");
+    unmount();
+    // A single page holds every result: the plain count is the total.
+    renderInApp(<BrowsePeopleList items={[person]} pager={{}} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Results: 1");
+  });
+
   it("an empty page after the first still has First page (a stale cursor)", () => {
     renderInApp(<BrowsePeopleList items={[]} pager={{ firstHref: "/browse/people" }} />);
     expect(screen.getByRole("link", { name: "First page" })).toHaveAttribute(

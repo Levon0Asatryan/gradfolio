@@ -153,6 +153,31 @@ describe("resume download", () => {
     return within(screen.getByRole("dialog"));
   };
 
+  it("never sends a project the refreshed profile no longer lists (GF-QA-006)", async () => {
+    const otherId = "33333333-3333-4333-8333-333333333333";
+    const withTwo = {
+      ...profile,
+      projects: [
+        ...profile.projects,
+        { ...profile.projects[0]!, id: otherId, title: "Other project" },
+      ],
+    };
+    const view = render(
+      <LanguageProvider>
+        <ResumeDownload profile={withTwo} />
+      </LanguageProvider>,
+    );
+    // The page re-read the profile (router.refresh): "Other project" is gone.
+    view.rerender(
+      <LanguageProvider>
+        <ResumeDownload profile={profile} />
+      </LanguageProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Download resume" }));
+    const body = await send(within(screen.getByRole("dialog")));
+    expect(body.projectIds).toEqual([publicId]);
+  });
+
   it("names the dialog by its title alone, not the intro text", () => {
     open();
     expect(screen.getByRole("dialog", { name: "Create your resume" })).toBeInTheDocument();

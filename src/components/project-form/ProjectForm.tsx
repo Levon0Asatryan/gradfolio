@@ -207,7 +207,14 @@ export const ProjectForm: FC<ProjectFormProps> = ({
         noValidate
         aria-label={mode === "create" ? text.newTitle : text.editTitle}
       >
-        <Stack spacing={3}>
+        {/* Locked while a save is in flight (GF-QA-002): the page leaves with what was sent, so
+            text typed meanwhile would be lost. A disabled fieldset disables every control in it. */}
+        <Stack
+          component="fieldset"
+          disabled={saving}
+          spacing={3}
+          sx={{ border: 0, m: 0, p: 0, minWidth: 0 }}
+        >
           <div ref={summaryRef} tabIndex={-1}>
             {failure && (
               <Alert severity="error" role="alert" sx={{ mb: errorList.length ? 1 : 0 }}>
@@ -303,6 +310,7 @@ export const ProjectForm: FC<ProjectFormProps> = ({
                 labelId={descLabelId}
                 describedBy={descErrorId}
                 invalid={Boolean(errors.descriptionHtml)}
+                disabled={saving}
               />
               <FormHelperText id={descErrorId} error={Boolean(errors.descriptionHtml)}>
                 {err("descriptionHtml", PROJECT_LIMITS.description) ??

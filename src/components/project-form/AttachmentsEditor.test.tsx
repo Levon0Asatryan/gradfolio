@@ -1,5 +1,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@/components/i18n/LanguageContext";
+import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
 import { renderInApp } from "@/testing/render";
 import type { ProjectAttachment } from "@/lib/api/types";
 import { AttachmentsEditor, failedKey } from "./AttachmentsEditor";
@@ -65,6 +67,64 @@ describe("AttachmentsEditor, live", () => {
     await waitFor(() => expect(names()[0]).toContain("Item b"));
     expect(act_.reorder).toHaveBeenCalledWith("p1", ["b", "a", "c"]);
     expect(screen.getByText("Moved to position 2 of 3.")).toBeInTheDocument();
+  });
+
+  it("saves the attachment that was opened, even if a refresh shifts the list meanwhile", async () => {
+    act_.update.mockImplementation((_p: string, id: string, v: { url: string; title: string }) =>
+      Promise.resolve({ ok: true, value: att(id, { url: v.url, title: v.title }) }),
+    );
+    const view = live();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Item b" }));
+    const dialog = await screen.findByRole("dialog");
+    // A refresh lands while the dialog is open: Item a was removed elsewhere, so b is first.
+    view.rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <AttachmentsEditor projectId="p1" initial={[att("b"), att("c")]} />
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    expect(within(dialog).getByLabelText("Title (optional)")).toHaveValue("Item b");
+    fireEvent.change(within(dialog).getByLabelText("Title (optional)"), {
+      target: { value: "Renamed" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(act_.update).toHaveBeenCalled());
+    expect(act_.update.mock.calls[0]![1]).toBe("b");
+  });
+
+  it("refuses to save an attachment that a refresh removed while its dialog was open", async () => {
+    const view = live();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Item b" }));
+    const dialog = await screen.findByRole("dialog");
+    view.rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <AttachmentsEditor projectId="p1" initial={[att("a"), att("c")]} />
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: /^(Save|Add)/ }));
+    expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
+    expect(act_.update).not.toHaveBeenCalled();
+    expect(act_.add).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's list once the page re-reads it after ORDER_STALE (GF-QA-007)", async () => {
+    act_.reorder.mockResolvedValue({ ok: false, code: "ORDER_STALE" });
+    const view = live();
+    fireEvent.click(screen.getByRole("button", { name: "Move Item a down" }));
+    await screen.findByRole("alert");
+    // router.refresh() re-renders the page: Item b was removed in another session.
+    view.rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <AttachmentsEditor projectId="p1" initial={[att("a"), att("c")]} />
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    await waitFor(() => expect(names()).toHaveLength(2));
+    expect(screen.queryByText("Item b")).toBeNull();
   });
 
   it("keeps the old order and reloads when the API says the list is stale", async () => {
@@ -233,15 +293,31 @@ describe("AttachmentsEditor, live", () => {
     expect(
       await screen.findByText(/1 attachment\(s\) were not saved with the project/),
     ).toBeVisible();
-    expect(sessionStorage.getItem(failedKey("p1"))).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Add again" }));
     await waitFor(() => expect(names()).toHaveLength(4));
+    // Added: nothing is left to offer after a reload.
+    expect(sessionStorage.getItem(failedKey("p1"))).toBeNull();
     expect(act_.add).toHaveBeenCalledWith("p1", {
       type: "link",
       url: "https://lost.test",
       title: "Lost",
     });
     expect(screen.queryByText(/were not saved with the project/)).toBeNull();
+  });
+
+  it("still offers Add again after a reload, until the attachment is added (GF-QA-008)", async () => {
+    sessionStorage.setItem(
+      failedKey("p1"),
+      JSON.stringify([{ type: "link", url: "https://lost.test", title: "Lost" }]),
+    );
+    const first = live();
+    await screen.findByText(/1 attachment\(s\) were not saved with the project/);
+    first.unmount(); // the reload
+    live();
+    expect(
+      await screen.findByText(/1 attachment\(s\) were not saved with the project/),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Add again" })).toBeVisible();
   });
 
   it("ignores stored failures that are not attachments", async () => {

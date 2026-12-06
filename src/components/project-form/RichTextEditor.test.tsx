@@ -1,5 +1,7 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@/components/i18n/LanguageContext";
+import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
 import { renderInApp } from "@/testing/render";
 import RichTextEditor from "./RichTextEditor";
 
@@ -23,6 +25,31 @@ const show = (value = "", onChange = vi.fn()) => {
 };
 
 describe("RichTextEditor", () => {
+  it("takes no typing while disabled, and takes it again once enabled (GF-QA-002)", async () => {
+    const onChange = vi.fn();
+    const ui = (disabled: boolean) => (
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <span id="lbl">Description</span>
+          <RichTextEditor
+            value="<p>Saved</p>"
+            onChange={onChange}
+            labelId="lbl"
+            disabled={disabled}
+          />
+        </LanguageProvider>
+      </ThemeWrapper>
+    );
+    const { rerender } = render(ui(true));
+    const box = await screen.findByRole("textbox", { name: "Description" });
+    await waitFor(() => expect(box).toHaveAttribute("contenteditable", "false"));
+    expect(box).toHaveAttribute("aria-disabled", "true");
+    rerender(ui(false));
+    await waitFor(() => expect(box).toHaveAttribute("contenteditable", "true"));
+    expect(box).not.toHaveAttribute("aria-disabled");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("is a named multiline textbox and a toolbar of named toggle buttons with one tab stop", async () => {
     show();
     const box = await screen.findByRole("textbox", { name: "Description" });

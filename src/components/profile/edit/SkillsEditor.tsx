@@ -67,6 +67,7 @@ export const SkillsEditor: FC<{ skills: string[]; icon?: ReactNode }> = ({ skill
 
   function add(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
     const name = draft.trim();
     if (!name) return;
     // One skill is a 255-character column on the API's side.
@@ -79,15 +80,22 @@ export const SkillsEditor: FC<{ skills: string[]; icon?: ReactNode }> = ({ skill
 
   async function save() {
     if (busy) return;
+    // A skill typed but not added with Add is part of what Save means (GF-QA-005): send it, or
+    // refuse with the reason; never report success without it.
+    const typed = draft.trim();
+    if (typed && !fits(typed, LIMITS.term)) return setTooLong(true);
+    const toSend =
+      typed && !list.some((s) => s.toLowerCase() === typed.toLowerCase()) ? [...list, typed] : list;
     setBusy(true);
     setFailure(null);
     try {
-      const result = await replaceSkillsAction(list);
+      const result = await replaceSkillsAction(toSend);
       if (result.ok) {
         // Show the API's canonical list (spelling, dedupe), not the local draft; a refresh keeps client state.
-        const kept = result.skills ?? list;
+        const kept = result.skills ?? toSend;
         setBaseline(kept);
         setList(kept);
+        setDraft("");
         setEditing(false);
         setToast(t.sectionEdit.skillsSaved);
         router.refresh();
@@ -177,12 +185,16 @@ export const SkillsEditor: FC<{ skills: string[]; icon?: ReactNode }> = ({ skill
             )}
           </Alert>
         )}
-        {list.length > 0 && chips(list, (skill) => setList(list.filter((x) => x !== skill)))}
+        {/* Locked while a save is in flight: the save sends a snapshot and then clears the
+            editor, so anything typed or removed meanwhile would be lost. */}
+        {list.length > 0 &&
+          chips(list, busy ? undefined : (skill) => setList(list.filter((x) => x !== skill)))}
         <Stack component="form" direction="row" spacing={1} onSubmit={add}>
           <TextField
             size="small"
             label={t.profile.newSkill}
             value={draft}
+            disabled={busy}
             onChange={(e) => {
               setDraft(e.target.value);
               setTooLong(false);
@@ -191,7 +203,7 @@ export const SkillsEditor: FC<{ skills: string[]; icon?: ReactNode }> = ({ skill
             helperText={tooLong ? fieldErrorText(t, "too_long", LIMITS.term) : undefined}
             fullWidth
           />
-          <Button type="submit" variant="outlined">
+          <Button type="submit" variant="outlined" disabled={busy}>
             {t.sectionEdit.add}
           </Button>
         </Stack>

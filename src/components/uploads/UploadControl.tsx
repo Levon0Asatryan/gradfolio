@@ -74,9 +74,10 @@ export const UploadControl: FC<UploadControlProps> = ({ kind, sign, onUploaded, 
     try {
       signed = await sign({ contentType: file.type, size: file.size });
     } catch {
+      if (controller.signal.aborted) return; // cancelled meanwhile: already idle
       return fail(file, text.errorSign);
     }
-    if (controller.signal.aborted) return setState({ name: "idle" });
+    if (controller.signal.aborted) return; // cancelled meanwhile: already idle
     if (!signed.ok) {
       if (signed.code === "LIMIT_REACHED") return fail(file, text.errorSignLimit, false);
       if (signed.code === "STORAGE_UNAVAILABLE") return fail(file, text.errorUnavailable, false);
@@ -88,14 +89,16 @@ export const UploadControl: FC<UploadControlProps> = ({ kind, sign, onUploaded, 
       headers: signed.headers,
       file,
       signal: controller.signal,
-      onProgress: (progress) => setState({ name: "uploading", file, progress }),
+      onProgress: (progress) => {
+        if (!controller.signal.aborted) setState({ name: "uploading", file, progress });
+      },
     });
     if (result.ok && controller.signal.aborted) return; // left meanwhile: nothing to hand over
     if (result.ok) {
       setState({ name: "done", file });
       onUploaded(signed.fileUrl, { name: file.name, type: file.type });
-    } else if (result.reason === "aborted") {
-      setState({ name: "idle" });
+    } else if (result.reason === "aborted" || controller.signal.aborted) {
+      // `cancel` (or leaving) already set the state.
     } else if (result.reason === "unreachable") {
       // No answer after a good signature: most often this origin is not in the bucket's CORS
       // rule (a preview). Retrying cannot fix that, so say so and point to the URL field.
@@ -109,6 +112,13 @@ export const UploadControl: FC<UploadControlProps> = ({ kind, sign, onUploaded, 
     const file = event.target.files?.[0];
     event.target.value = ""; // the same file can be chosen again after a failure
     if (file) void start(file);
+  };
+
+  // Cancel takes effect now, not when the pending signature or PUT answers (GF-QA-014): the
+  // progress goes and the form may save; whatever answers later is dropped.
+  const cancel = () => {
+    abortRef.current?.abort();
+    setState({ name: "idle" });
   };
 
   const busy = state.name === "uploading";
@@ -161,7 +171,7 @@ export const UploadControl: FC<UploadControlProps> = ({ kind, sign, onUploaded, 
             aria-label={text.progress}
           />
           <Box>
-            <Button size="small" onClick={() => abortRef.current?.abort()}>
+            <Button size="small" onClick={cancel}>
               {text.cancelUpload}
             </Button>
           </Box>

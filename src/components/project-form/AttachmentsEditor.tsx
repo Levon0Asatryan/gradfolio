@@ -99,32 +99,42 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
   const router = useRouter();
   const live = projectId !== undefined;
   const [rows, setRows] = useState<Row[]>(() => initial.map(fromApi));
-  const [dialog, setDialog] = useState<{ editing?: number } | null>(null);
+  // `id`: the saved attachment being edited. A refresh can reorder or shorten the list while
+  // the dialog is open, so a saved row is followed by its id, never by its position.
+  const [dialog, setDialog] = useState<{ editing?: number; id?: string } | null>(null);
   const [removing, setRemoving] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<FailedAttachment[]>([]);
 
+  // The page re-read the list (router.refresh after ORDER_STALE or NOT_FOUND, or any other
+  // refresh): the server's list replaces ours, so a removed item does not linger (GF-QA-007).
+  const [seen, setSeen] = useState(initial);
+  if (seen !== initial && JSON.stringify(seen) !== JSON.stringify(initial)) {
+    setSeen(initial);
+    setRows(initial.map(fromApi));
+  }
+
   // Attachments a create could not save come back here (client storage, set by the create form).
   useEffect(() => {
     if (!projectId) return;
     try {
+      // Kept in storage until each one is added again, so a reload still offers them (GF-QA-008).
       const raw = sessionStorage.getItem(failedKey(projectId));
       if (!raw) return;
-      sessionStorage.removeItem(failedKey(projectId));
       const parsed: unknown = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setFailed(
-          parsed.filter(
+      const valid = Array.isArray(parsed)
+        ? parsed.filter(
             (x): x is FailedAttachment =>
               typeof x === "object" &&
               x !== null &&
               typeof (x as FailedAttachment).url === "string" &&
               typeof (x as FailedAttachment).type === "string",
-          ),
-        );
-      }
+          )
+        : [];
+      if (valid.length === 0) sessionStorage.removeItem(failedKey(projectId));
+      setFailed(valid);
     } catch {
       // Storage can be blocked; the user can add the attachments again by hand.
     }
@@ -168,7 +178,9 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
       setDialog(null);
       return null;
     }
-    const target = editing === undefined ? undefined : rows[editing];
+    const target = dialog?.id === undefined ? undefined : rows.find((r) => r.id === dialog.id);
+    // The attachment being edited was removed meanwhile: never save over another one.
+    if (dialog?.id !== undefined && !target) return { message: messageFor(text, "NOT_FOUND") };
     const result = target
       ? await updateAttachmentAction(projectId, target.id, values)
       : await addAttachmentAction(projectId, values);
@@ -227,19 +239,31 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
     );
     if (value) {
       setRows((prev) => [...prev, fromApi(value)]);
-      setFailed((prev) => prev.filter((_f, i) => i !== index));
+      const rest = failed.filter((_f, i) => i !== index);
+      setFailed(rest);
+      try {
+        if (rest.length === 0) sessionStorage.removeItem(failedKey(projectId));
+        else sessionStorage.setItem(failedKey(projectId), JSON.stringify(rest));
+      } catch {
+        // Blocked storage: this page still shows the rest; a reload would not.
+      }
     }
   }
 
   const full = items.length >= MAX_ATTACHMENTS;
-  const editingValues =
-    dialog?.editing !== undefined && items[dialog.editing]
-      ? {
-          type: items[dialog.editing]!.type as AttachmentValues["type"],
-          url: items[dialog.editing]!.url,
-          title: items[dialog.editing]!.title,
-        }
-      : undefined;
+  const editedRow =
+    dialog?.id !== undefined
+      ? items.find((r) => r.id === dialog.id)
+      : dialog?.editing !== undefined
+        ? items[dialog.editing]
+        : undefined;
+  const editingValues = editedRow
+    ? {
+        type: editedRow.type as AttachmentValues["type"],
+        url: editedRow.url,
+        title: editedRow.title,
+      }
+    : undefined;
 
   return (
     <Paper component="section" aria-label={text.mediaTitle} sx={{ p: { xs: 2.5, sm: 3 } }}>
@@ -326,7 +350,7 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
                 <IconButton
                   aria-label={text.attachmentEdit.replace("{name}", nameOf(row))}
                   disabled={busy}
-                  onClick={() => setDialog({ editing: i })}
+                  onClick={() => setDialog(live ? { editing: i, id: row.id } : { editing: i })}
                 >
                   <EditOutlined />
                 </IconButton>
@@ -349,7 +373,7 @@ export const AttachmentsEditor: FC<AttachmentsEditorProps> = ({
 
       {dialog && (
         <AttachmentDialog
-          key={dialog.editing ?? "new"}
+          key={dialog.id ?? dialog.editing ?? "new"}
           open
           editing={editingValues}
           projectId={projectId}
