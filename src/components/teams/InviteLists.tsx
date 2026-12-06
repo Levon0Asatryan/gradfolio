@@ -23,6 +23,7 @@ import { respondToInviteAction } from "@/lib/notifications/actions";
 import { removeMemberAction } from "@/lib/team/actions";
 import { formatDate } from "@/utils/helpers/formatDate";
 import { safeHttpsUrl } from "@/utils/helpers/safeHttpUrl";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 const fill = (template: string, values: Record<string, string>) =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
@@ -212,7 +213,7 @@ export const OutgoingRow: FC<{ invite: OutgoingInvite; onDone: (message: string)
   return (
     <Box component="li" sx={rowSx}>
       <Avatar
-        src={safeHttpsUrl(invite.invitee.avatarUrl) ?? undefined}
+        src={avatarSrc(safeHttpsUrl(invite.invitee.avatarUrl))}
         alt=""
         sx={{ width: 36, height: 36 }}
       >

@@ -1,6 +1,14 @@
 "use client";
 
-import { createContext, useMemo, FC, ReactNode, useState, useCallback } from "react";
+import {
+  createContext,
+  useMemo,
+  FC,
+  ReactNode,
+  useState,
+  useCallback,
+  useLayoutEffect,
+} from "react";
 import { ThemeProvider, createTheme } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import type { ThemeMode } from "@/components/theme/utils/types/types";
@@ -37,6 +45,17 @@ export const ThemeWrapper: FC<ThemeWrapperProps> = ({ children, initialMode }) =
     } catch {}
   }, [mode]);
 
+  // The Emotion registry (ThemeRegistry) renders CssBaseline's page rules on the server and
+  // prepends the client's new ones, so after a toggle the server's light rules still win
+  // until a reload (F-4). Inline styles on <html> and <body> follow the mode at once.
+  useLayoutEffect(() => {
+    const { style: html } = document.documentElement;
+    const { style: body } = document.body;
+    html.colorScheme = mode;
+    body.backgroundColor = theme.palette.background.default;
+    body.color = theme.palette.text.primary;
+  }, [mode, theme]);
+
   const contextValue = useMemo(() => {
     return { mode, toggleMode };
   }, [mode, toggleMode]);
@@ -44,7 +63,7 @@ export const ThemeWrapper: FC<ThemeWrapperProps> = ({ children, initialMode }) =
   return (
     <DarkModeContext.Provider value={contextValue}>
       <ThemeProvider theme={theme}>
-        <CssBaseline />
+        <CssBaseline enableColorScheme />
         {children}
       </ThemeProvider>
     </DarkModeContext.Provider>

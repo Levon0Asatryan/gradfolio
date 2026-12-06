@@ -22,7 +22,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-const { default: ProfilePage } = await import("./page");
+const { default: ProfilePage, generateMetadata } = await import("./page");
 const { ApiError } = await import("@/lib/api/client");
 const { ProfileView } = await import("@/components/profile/ProfileView");
 const { ProfileError } = await import("@/components/profile/ProfileError");
@@ -58,5 +58,30 @@ describe("/profile/[id]", () => {
   it("does not swallow a bug", async () => {
     api.getProfile.mockRejectedValue(new TypeError("boom"));
     await expect(page()).rejects.toThrow("boom");
+  });
+
+  describe("share metadata (F-3)", () => {
+    const meta = () => generateMetadata({ params: Promise.resolve({ id: PROFILE.id }) });
+
+    it("titles a public profile with the person's name and gives it a canonical link", async () => {
+      api.getProfile.mockResolvedValue({ ...PROFILE, name: "Ani Petrosyan", isPublic: true });
+      const m = await meta();
+      expect(m.title).toBe("Ani Petrosyan");
+      expect(m.alternates?.canonical).toBe(`/profile/${PROFILE.id}`);
+      expect(m.openGraph).toMatchObject({ title: "Ani Petrosyan", url: `/profile/${PROFILE.id}` });
+    });
+
+    it("names no one when the profile is missing or private to others", async () => {
+      api.getProfile.mockRejectedValue(new ApiError(404, "NOT_FOUND", "no such profile"));
+      expect(await meta()).toEqual({ title: "Profile", robots: { index: false } });
+    });
+
+    it("keeps the owner's own private profile out of indexes and previews", async () => {
+      api.getProfile.mockResolvedValue({ ...PROFILE, isPublic: false, isOwner: true });
+      const m = await meta();
+      expect(m.robots).toEqual({ index: false });
+      expect(m.openGraph).toBeUndefined();
+      expect(m.alternates).toBeUndefined();
+    });
   });
 });

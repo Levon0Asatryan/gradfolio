@@ -193,6 +193,9 @@ function handle(req: IncomingMessage, res: ServerResponse) {
   if (url.pathname.startsWith("/v1/me/imports/linkedin/")) return linkedinData(req, res, url);
   if (url.pathname.startsWith("/v1/me/integrations")) return integrations(req, res, url.pathname);
   if (url.pathname.startsWith("/v1/me/suggestions")) return suggestions(req, res, url.pathname);
+  // A well-formed id nobody owns: the API's 404 (F-1, the not-found status spec).
+  if (/^\/v1\/(users|projects)\/00000000-0000-4000-8000-000000000404$/.test(url.pathname))
+    return send(res, 404, { code: "NOT_FOUND", message: "no such resource" });
   if (url.pathname === `/v1/users/${SUG_OWNER}`) return suggestionsProfile(req, res);
   if (url.pathname === "/v1/me" || url.pathname === "/v1/me/profile")
     return account(req, res, url.pathname);

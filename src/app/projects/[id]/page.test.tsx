@@ -157,4 +157,46 @@ describe("/projects/[id] (server)", () => {
     const none = await generateMetadata({ params: Promise.resolve({ id: "p9" }) });
     expect(none.title).toBe("Project");
   });
+
+  describe("share metadata (F-3)", () => {
+    const meta = (id = "p1") => generateMetadata({ params: Promise.resolve({ id }) });
+
+    it("gives a public project a canonical link and its own og:title", async () => {
+      api.getProject.mockResolvedValue(
+        projectDetail({
+          id: "p-1",
+          title: "EcoRoute",
+          summary: "Routes",
+          isPublic: true,
+          isDraft: false,
+        }),
+      );
+      const m = await meta();
+      expect(m.alternates?.canonical).toBe("/projects/p-1");
+      expect(m.openGraph).toMatchObject({
+        title: "EcoRoute",
+        description: "Routes",
+        url: "/projects/p-1",
+      });
+    });
+
+    it("names nothing for a project that is missing", async () => {
+      api.getProject.mockRejectedValue(new ApiError(404, "NOT_FOUND", "no"));
+      const m = await meta("p9");
+      expect(m).toEqual({ title: "Project", robots: { index: false } });
+    });
+
+    it("gives the owner's private or draft project no canonical link and no preview", async () => {
+      for (const over of [{ isPublic: false }, { isDraft: true }]) {
+        api.getProject.mockResolvedValue(
+          projectDetail({ title: "Secret", summary: "Hush", ...over }),
+        );
+        const m = await meta();
+        expect(m.robots).toEqual({ index: false });
+        expect(m.openGraph).toBeUndefined();
+        expect(m.alternates).toBeUndefined();
+        expect(m.description).toBeUndefined();
+      }
+    });
+  });
 });

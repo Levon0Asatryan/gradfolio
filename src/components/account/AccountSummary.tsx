@@ -19,6 +19,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { AccountSettings, type AccountSettingsValues } from "./AccountSettings";
 import type { Me } from "@/lib/api/types";
 import { safeHttpUrl } from "@/utils/helpers/safeHttpUrl";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 /** What the server page hands over: the account, or the API's error code. */
 export type AccountResult = { me: Me; settings: AccountSettingsValues } | { errorCode: string };
@@ -111,7 +112,7 @@ export const AccountSummary: FC<{ result: AccountResult }> = ({ result }) => {
               sx={{ columnGap: 2, rowGap: 1.5 }}
             >
               <Avatar
-                src={safeHttpUrl(result.me.avatarUrl)}
+                src={avatarSrc(safeHttpUrl(result.me.avatarUrl))}
                 alt={result.me.name}
                 sx={{ width: 64, height: 64, fontSize: 24, bgcolor: "primary.main" }}
               />

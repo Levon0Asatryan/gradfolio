@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/components/i18n/LanguageContext";
 import { SidebarVisibilityProvider } from "@/components/layout/SidebarVisibilityContext";
 import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
@@ -18,7 +18,11 @@ vi.mock("@/lib/notifications/actions", () => ({
   markAllNotificationsReadAction: vi.fn(),
   respondToInviteAction: vi.fn(),
 }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/search", useRouter: () => ({}) }));
+const PATH = vi.hoisted(() => ({ current: "/search" }));
+vi.mock("next/navigation", () => ({ usePathname: () => PATH.current, useRouter: () => ({}) }));
+afterEach(() => {
+  PATH.current = "/search";
+});
 
 describe("SideBarWrapper", () => {
   it("wraps every page in one main landmark that the skip link can target", () => {
@@ -154,6 +158,28 @@ describe("notifications data", () => {
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith("/api/notifications/unread-count", expect.anything()),
     );
+    vi.unstubAllGlobals();
+  });
+
+  // F-6: the proxy answers every API route 403 for a user held at /verify-email, so the
+  // providers must not ask (each load logged two 403s in the console).
+  it("makes no request for a signed-in user held at /verify-email", async () => {
+    PATH.current = "/verify-email";
+    const fetchMock = vi.fn(() => Promise.resolve(new Response("{}", { status: 403 })));
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <ThemeWrapper>
+        <LanguageProvider>
+          <SidebarVisibilityProvider>
+            <SideBarWrapper user={{ name: "Ani" }}>
+              <h1>Page</h1>
+            </SideBarWrapper>
+          </SidebarVisibilityProvider>
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    await new Promise((r) => setTimeout(r, 50));
+    expect(fetchMock).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 });

@@ -21,6 +21,7 @@ import { NavCount } from "./NavCount";
 import { NavLink } from "./NavLink";
 import { activeHref, isActive, navItems } from "./navItems";
 import { type NavMode, pickByMode, writeNavMode } from "./navMode";
+import { avatarSrc } from "@/utils/helpers/avatarSrc";
 
 /** The signed-in user, from the session the layout read on the server. */
 export interface NavUser {
@@ -195,7 +196,7 @@ export const AppNavigation: FC<{ user?: NavUser | null; initialMode?: NavMode }>
           })}
         >
           <Avatar
-            src={safeHttpUrl(user.picture)}
+            src={avatarSrc(safeHttpUrl(user.picture))}
             alt=""
             sx={{
               width: 36,
