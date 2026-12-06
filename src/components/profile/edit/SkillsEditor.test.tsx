@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ThemeWrapper } from "@/components/theme/ThemeWrapper";
 import { LanguageProvider } from "@/components/i18n/LanguageContext";
@@ -51,6 +51,19 @@ describe("SkillsEditor", () => {
       expect(action.replaceSkillsAction).toHaveBeenCalledWith(["TypeScript", "Rust"]),
     );
     expect(await screen.findByText("Rust")).toBeInTheDocument();
+  });
+
+  it("locks the editor while a save is in flight, so nothing typed then is dropped", async () => {
+    let finish: (value: { ok: true; skills: string[] }) => void = () => {};
+    action.replaceSkillsAction.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    show();
+    fireEvent.change(screen.getByLabelText("New Skill"), { target: { value: "Rust" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save skills" }));
+    await waitFor(() => expect(screen.getByLabelText("New Skill")).toBeDisabled());
+    expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+    expect(screen.queryByLabelText(/^Remove skill /)).toBeNull();
+    await act(async () => finish({ ok: true, skills: ["TypeScript", "Rust"] }));
+    expect(await screen.findByText("Skills saved.")).toBeInTheDocument();
   });
 
   it("Save refuses a typed skill past 255 characters instead of dropping it", () => {
