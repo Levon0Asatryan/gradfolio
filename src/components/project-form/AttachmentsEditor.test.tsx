@@ -69,6 +69,47 @@ describe("AttachmentsEditor, live", () => {
     expect(screen.getByText("Moved to position 2 of 3.")).toBeInTheDocument();
   });
 
+  it("saves the attachment that was opened, even if a refresh shifts the list meanwhile", async () => {
+    act_.update.mockImplementation((_p: string, id: string, v: { url: string; title: string }) =>
+      Promise.resolve({ ok: true, value: att(id, { url: v.url, title: v.title }) }),
+    );
+    const view = live();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Item b" }));
+    const dialog = await screen.findByRole("dialog");
+    // A refresh lands while the dialog is open: Item a was removed elsewhere, so b is first.
+    view.rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <AttachmentsEditor projectId="p1" initial={[att("b"), att("c")]} />
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    expect(within(dialog).getByLabelText("Title (optional)")).toHaveValue("Item b");
+    fireEvent.change(within(dialog).getByLabelText("Title (optional)"), {
+      target: { value: "Renamed" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(act_.update).toHaveBeenCalled());
+    expect(act_.update.mock.calls[0]![1]).toBe("b");
+  });
+
+  it("refuses to save an attachment that a refresh removed while its dialog was open", async () => {
+    const view = live();
+    fireEvent.click(screen.getByRole("button", { name: "Edit Item b" }));
+    const dialog = await screen.findByRole("dialog");
+    view.rerender(
+      <ThemeWrapper initialMode="light">
+        <LanguageProvider initialLanguage="en">
+          <AttachmentsEditor projectId="p1" initial={[att("a"), att("c")]} />
+        </LanguageProvider>
+      </ThemeWrapper>,
+    );
+    fireEvent.click(within(dialog).getByRole("button", { name: /^(Save|Add)/ }));
+    expect(await within(dialog).findByRole("alert")).toBeInTheDocument();
+    expect(act_.update).not.toHaveBeenCalled();
+    expect(act_.add).not.toHaveBeenCalled();
+  });
+
   it("shows the server's list once the page re-reads it after ORDER_STALE (GF-QA-007)", async () => {
     act_.reorder.mockResolvedValue({ ok: false, code: "ORDER_STALE" });
     const view = live();
